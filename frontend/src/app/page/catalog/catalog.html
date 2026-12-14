@@ -1,0 +1,77 @@
+<main class="catalog-page">
+  <div class="wrap">
+    <a class="public-back" routerLink="/inicio">← Volver al inicio</a>
+    <div class="cab">
+      <span class="auth-kicker">Explora nuestro catálogo</span>
+      <h1>
+        @if (busqueda) {
+          Resultados para "{{ busqueda }}"
+        } @else if (categoria) {
+          {{ categoria }}
+        } @else {
+          Todos nuestros productos
+        }
+      </h1>
+      <p>Encuentra la confección ideal para tu celebración.</p>
+    </div>
+    <nav class="catalog-filters" aria-label="Filtrar por categoría">
+      <a [class.on]="!categoria" [routerLink]="[]" [queryParams]="{ q: busqueda || null }">Todos</a>
+      @for (nombre of categorias; track nombre) {
+        <a
+          [class.on]="categoria === nombre"
+          [routerLink]="[]"
+          [queryParams]="{ categoria: nombre, q: busqueda || null }"
+        >
+          {{ nombre }}
+        </a>
+      }
+    </nav>
+    @if (errorMessage) {
+      <p class="aviso" role="alert">{{ errorMessage }}</p>
+    } @else {
+      <div class="grid4">
+        @for (producto of productos; track producto.id) {
+          <article class="card">
+            <div class="foto" [style.background-image]="'url(/assets/' + producto.imagen + ')'"></div>
+            <div class="cuerpo">
+              <span class="catalog-product-category">{{ producto.categoria }}</span>
+              <h2>{{ producto.nombre }}</h2>
+              <p>{{ producto.descripcion }}</p>
+              <span class="precio">{{ formatPrice(producto.precio) }}</span>
+              <a class="btn lleno" routerLink="/login">Solicitar</a>
+            </div>
+          </article>
+        } @empty {
+          <p class="catalog-empty">No encontramos productos con esos filtros.</p>
+        }
+      </div>
+    }
+    <section class="catalog-showcase" aria-labelledby="catalog-showcase-title">
+      <div class="catalog-showcase-heading">
+        <span class="auth-kicker">Hecho en nuestro taller</span>
+        <h2 id="catalog-showcase-title">Galería de confecciones</h2>
+        <p>Algunos de nuestros bordados y trabajos personalizados.</p>
+      </div>
+      <div class="catalog-gallery">
+        @for (
+          item of [
+            { image: 'capa-santa-rosa.png', title: 'Capa patronal Santa Rosa', detail: 'Bordado ceremonial' },
+            { image: 'estandarte-senor-huanca.png', title: 'Estandarte Señor de Huanca', detail: 'Diseño personalizado' },
+            { image: 'estandarte-apurimac.png', title: 'Estandarte institucional', detail: 'Apurímac' },
+            { image: 'bandas-honor.png', title: 'Bandas de honor', detail: 'Bordado en alto relieve' },
+            { image: 'estandarte-ceba.png', title: 'Estandarte institucional CEBA', detail: 'Confección a medida' },
+            { image: 'capa-patronal-dorada.png', title: 'Capa patronal bordada', detail: 'Detalles artesanales' }
+          ];
+          track item.image
+        ) {
+          <figure class="catalog-gallery-card">
+            <div class="catalog-gallery-image">
+              <img [src]="'/assets/' + item.image" [alt]="item.title" />
+            </div>
+            <figcaption><h3>{{ item.title }}</h3><span>{{ item.detail }}</span></figcaption>
+          </figure>
+        }
+      </div>
+    </section>
+  </div>
+</main>

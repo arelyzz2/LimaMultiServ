@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Nuestra historia · LimaMultiServ{% endblock %}
+{% block cuerpo %}
+<header class="top"><div class="wrap">
+  <a class="logo" href="{{ url_for('cliente.inicio') }}">LimaMultiServ</a>
+  <nav><a href="{{ url_for('cliente.inicio') }}">Inicio</a><a href="{{ url_for('cliente.catalogo') }}">Catálogo</a>
+    <a href="{{ url_for('cliente.nuestra_historia') }}">Nuestra historia</a></nav>
+  <div class="acc">
+  {% if session.correo %}
+    <a class="btn lleno" href="{{ url_for('admin.panel') if session.dueno else url_for('cuenta.panel') }}">{{ 'Panel del negocio' if session.dueno else 'Mi panel' }}</a>
+  {% else %}<a class="btn" href="{{ url_for('auth.login') }}">Iniciar sesión</a>
+  <a class="btn lleno" href="{{ url_for('auth.registro') }}">Registrarse</a>{% endif %}</div>
+</div></header>
+
+<main class="story-page">
+  <section class="story-hero">
+    <div class="wrap">
+      <a class="story-back" href="{{ url_for('cliente.inicio') }}">← Volver al inicio</a>
+      <span class="hero-kicker">LimaMultiServ · Abancay, Apurímac</span>
+      <h1>Tradición que se borda con el corazón</h1>
+      <p>En nuestro taller, cada confección nace de una idea y toma forma puntada a puntada. Creamos piezas especiales para acompañar celebraciones, instituciones y momentos importantes.</p>
+      <a class="btn oro" href="{{ url_for('cliente.catalogo') }}">Conoce nuestras confecciones <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="story-details">
+    <div class="wrap">
+      <div class="cab">
+        <span class="auth-kicker">Nuestra esencia</span>
+        <h2>Detalles hechos para perdurar</h2>
+        <p>Trabajamos con dedicación para que cada diseño refleje la ocasión y el significado que hay detrás.</p>
+      </div>
+      <div class="story-values">
+        <article><span aria-hidden="true">✦</span><h2>Trabajo artesanal</h2><p>Cuidamos los bordados, acabados y detalles que hacen única cada pieza.</p></article>
+        <article><span aria-hidden="true">✧</span><h2>Diseños especiales</h2><p>Confeccionamos capas patronales, bandas, banderas y banderolas para distintas ocasiones.</p></article>
+        <article><span aria-hidden="true">♡</span><h2>Atención cercana</h2><p>Escuchamos tus ideas y coordinamos contigo los detalles de tu pedido.</p></article>
+      </div>
+      <div class="story-actions">
+        <a class="btn lleno" href="{{ url_for('cliente.catalogo') }}">Explorar catálogo</a>
+        <a class="btn" href="{{ url_for('cliente.inicio') }}">← Regresar al inicio</a>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

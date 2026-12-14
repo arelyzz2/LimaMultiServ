@@ -1,0 +1,59 @@
+@if (errorMessage) {
+  <p class="aviso" role="alert">{{ errorMessage }}</p>
+} @else {
+  <div>
+    <h2 style="font-size: 20px; margin-bottom: 16px">Resumen de pedidos</h2>
+    <div class="res">
+      @for (item of resumen; track item[0]) {
+        <div class="kpi">
+          <div class="ic" aria-hidden="true">{{ item[2] }}</div>
+          <div><b>{{ item[1] }}</b>{{ item[0] }}</div>
+        </div>
+      }
+    </div>
+  </div>
+  <div class="dos">
+    <div class="panel">
+      <h2 style="font-size: 20px">Pedidos recientes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th><th>Tipo de trabajo</th><th>Fecha de entrega</th><th>Estado</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pedido of recientes; track pedido.id) {
+            <tr>
+              <td>{{ pedido.cliente }}</td>
+              <td>{{ pedido.producto || pedido.tipo }} × {{ pedido.cantidad }}</td>
+              <td>{{ formatDate(pedido.entrega) }}</td>
+              <td><span [class]="'tag ' + pedido.estado.replace(' ', '-')">{{ pedido.estado }}</span></td>
+              <td><a class="link" [routerLink]="['/admin/pedidos', pedido.id]">Ver detalle</a></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5">Todavía no hay pedidos registrados.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h2 style="font-size: 20px">Próximas entregas</h2>
+      <ul class="ent">
+        @for (pedido of proximas; track pedido.id) {
+          <li>
+            <div>
+              <b>{{ pedido.cliente }}</b>
+              <small>
+                {{ pedido.producto || pedido.tipo }} × {{ pedido.cantidad }} ·
+                {{ formatDate(pedido.entrega) }}
+              </small>
+            </div>
+            <span [class]="'tag ' + pedido.estado.replace(' ', '-')">{{ pedido.estado }}</span>
+          </li>
+        } @empty {
+          <li>No hay entregas próximas.</li>
+        }
+      </ul>
+    </div>
+  </div>
+}

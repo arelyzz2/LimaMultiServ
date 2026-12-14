@@ -1,0 +1,82 @@
+<section class="hero" id="inicio">
+  <div class="txt">
+    <span class="hero-kicker">Hecho a mano, hecho con el corazón</span>
+    <h1>Tradición, elegancia y calidad en cada confección</h1>
+    <p>Creamos confecciones especiales con dedicación y calidad para cada ocasión.</p>
+    <div class="hero-actions">
+      <a class="btn oro" routerLink="/catalogo">Explorar catálogo <span aria-hidden="true">→</span></a>
+      <span class="hero-note">Bordados que cuentan historias</span>
+    </div>
+  </div>
+</section>
+
+<section class="category-portal" id="catalogo">
+  <div class="wrap">
+    <div class="cab">
+      <span class="auth-kicker">Explora nuestro catálogo</span>
+      <h2>Tradición en cada detalle</h2>
+      <p>Elige una categoría y encuentra la pieza ideal para tu celebración.</p>
+    </div>
+    @if (errorMessage) {
+      <p class="aviso" role="alert">{{ errorMessage }}</p>
+    } @else {
+      <div class="category-cards">
+        @for (categoria of categorias; track categoria[0]) {
+          <a class="category-card" [routerLink]="['/catalogo']" [queryParams]="{ categoria: categoria[0] }">
+            <span class="category-card-image">
+              <img [src]="'/assets/' + categoria[1]" [alt]="categoria[0]" />
+            </span>
+            <span class="category-card-info">
+              <span class="category-card-name">{{ categoria[0] }}</span>
+              <span class="category-card-link">Ver productos <span aria-hidden="true">→</span></span>
+            </span>
+          </a>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section class="trabajos">
+  <div class="wrap">
+    <div class="cab">
+      <span class="auth-kicker">El arte está en los detalles</span>
+      <h2>Confecciones para momentos que se recuerdan</h2>
+      <p>Un vistazo a los bordados y trabajos preparados en nuestro taller.</p>
+      <a class="link" routerLink="/nuestra-historia">Conoce nuestra historia →</a>
+    </div>
+    <div class="trabajos-grid">
+      <figure class="trabajo trabajo-grande">
+        <img src="/assets/capas.jpg" alt="Bordado ceremonial dedicado a la Virgen del Carmen" />
+        <figcaption>Bordados devocionales</figcaption>
+      </figure>
+      <figure class="trabajo">
+        <img src="/assets/banda1.jpg" alt="Banda ceremonial bordada en dorado" />
+        <figcaption>Bandas de honor</figcaption>
+      </figure>
+      <figure class="trabajo">
+        <img src="/assets/bandera1.jpg" alt="Bandera peruana confeccionada para una ceremonia" />
+        <figcaption>Banderas institucionales</figcaption>
+      </figure>
+      <figure class="trabajo">
+        <img src="/assets/banderola1.jpg" alt="Banderola verde con bordado y escudos" />
+        <figcaption>Banderolas personalizadas</figcaption>
+      </figure>
+      <figure class="trabajo">
+        <img src="/assets/capa1.jpg" alt="Estandarte artesanal con bordados florales y dorados" />
+        <figcaption>Diseños para celebrar</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="banda" id="pedidos">
+  <div class="wrap">
+    <h2>¿Tienes un diseño especial en mente?</h2>
+    <p>
+      Cuéntanos cómo deseas tu confección y envíanos una imagen de referencia. Podemos confeccionar
+      según tus necesidades; el precio lo coordinamos contigo.
+    </p>
+    <a class="btn lleno" routerLink="/registro">Crear cuenta y solicitar</a>
+  </div>
+</section>

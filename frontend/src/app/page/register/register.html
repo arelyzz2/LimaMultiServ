@@ -1,0 +1,68 @@
+<main class="auth-page">
+  <section class="auth-art">
+    <a class="logo" routerLink="/inicio">LimaMultiServ</a>
+    <div class="auth-message">
+      <span class="auth-kicker">Una cuenta, muchas posibilidades</span>
+      <h1>Tu próxima celebración empieza con una idea.</h1>
+      <p>Cuéntanos qué imaginas. Nosotros ponemos el cuidado, el bordado y la tradición.</p>
+    </div>
+    <span class="auth-caption">Confecciones especiales hechas con cariño</span>
+  </section>
+  <section class="auth-panel">
+    <form class="auth auth-card" (ngSubmit)="submit()">
+      <div class="auth-emblem" aria-hidden="true">✦</div>
+      <span class="auth-kicker">Bienvenida/o a LimaMultiServ</span>
+      <h2>Crea tu cuenta</h2>
+      <p class="auth-intro">Regístrate para solicitar tus confecciones y seguir cada pedido.</p>
+      @if (message) {
+        <div class="aviso" role="status">{{ message }}</div>
+      }
+      @if (errorMessage) {
+        <div class="aviso" role="alert">{{ errorMessage }}</div>
+      }
+      <label>
+        Nombre completo
+        <input
+          name="nombre"
+          [(ngModel)]="nombre"
+          maxlength="100"
+          placeholder="¿Cómo te llamas?"
+          autocomplete="name"
+          required
+        />
+      </label>
+      <label>
+        Correo electrónico
+        <input
+          type="email"
+          name="correo"
+          [(ngModel)]="correo"
+          maxlength="254"
+          placeholder="tu@correo.com"
+          autocomplete="email"
+          required
+        />
+      </label>
+      <label>
+        Contraseña
+        <input
+          type="password"
+          name="clave"
+          [(ngModel)]="clave"
+          minlength="6"
+          maxlength="128"
+          placeholder="Al menos 6 caracteres"
+          autocomplete="new-password"
+          required
+        />
+      </label>
+      <button class="btn lleno auth-submit" type="submit">
+        Crear mi cuenta <span aria-hidden="true">→</span>
+      </button>
+      <p class="auth-switch">
+        ¿Ya tienes una cuenta? <a class="link" routerLink="/login">Inicia sesión</a>
+      </p>
+      <a class="auth-back" routerLink="/inicio">← Volver a la página principal</a>
+    </form>
+  </section>
+</main>

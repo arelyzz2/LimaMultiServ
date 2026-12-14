@@ -1,0 +1,15 @@
+{% extends "cuenta/_marco.html" %}{% set titulo = "Pagos del pedido" %}{% set activo = "Mis pedidos" %}
+{% block contenido %}
+<section class="panel account-panel">
+  <h2>Pedido #{{ p.id }} · {{ p.producto or p.tipo }}</h2>
+  <form class="pedido admin-form" method="post" enctype="multipart/form-data">
+    <label>Monto (S/)<input type="number" name="monto" min="0.01" step="0.01" required></label>
+    <label>Método<select name="metodo" required><option value="">Seleccionar</option><option>Transferencia</option><option>Yape</option><option>Plin</option><option>Depósito</option></select></label>
+    <label>Referencia o operación<input name="referencia" maxlength="100"></label>
+    <label class="full">Comprobante<input type="file" name="comprobante" accept=".jpg,.jpeg,.png,.webp,.pdf"></label>
+    <div class="full"><button class="btn lleno">Registrar pago</button></div>
+  </form>
+  <h3>Historial</h3>
+  <ul>{% for pago in pagos %}<li>S/ {{ '%.2f'|format(pago.monto) }} · {{ pago.metodo }} · {{ pago.estado }}</li>{% else %}<li>No hay pagos registrados.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

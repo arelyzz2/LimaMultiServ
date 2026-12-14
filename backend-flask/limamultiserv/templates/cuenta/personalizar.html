@@ -1,0 +1,39 @@
+{% extends "cuenta/_marco.html" %}{% set titulo = "Personalizar pedido" %}{% set activo = "Personalizar pedido" %}
+{% block contenido %}
+<section class="panel account-panel account-request-panel">
+  <span class="auth-kicker">Diseño a tu gusto</span>
+  <h2>Cuéntanos cómo imaginas tu confección</h2>
+  <p class="account-help">Elige tipo y colores, describe tu idea y adjunta imágenes. Revisaremos los detalles y coordinaremos contigo el precio.</p>
+  <form class="pedido account-request-form" method="post" enctype="multipart/form-data" action="{{ url_for('cliente.pedido_personalizado') }}">
+    <label>Tipo de confección<select name="tipo" required>
+      <option value="">Selecciona un tipo</option><option>Capa patronal</option><option>Banda de honor</option>
+      <option>Bandera</option><option>Banderola</option><option>Otra prenda</option>
+    </select></label>
+    <label>Cantidad<input type="number" name="cantidad" min="1" max="1000" step="1" value="1" required></label>
+    <label>Tipo de tela<input name="tela" maxlength="100" placeholder="Ej. terciopelo, satén"></label>
+    <label>Medidas<input name="medidas" maxlength="100" placeholder="Ej. 1.20 × 0.80 m"></label>
+    <fieldset class="full color-picker"><legend>Colores que te gustan</legend>
+      <label class="color-option"><input type="checkbox" name="colores" value="#800020"><span style="--swatch:#800020"></span>Borgoña</label>
+      <label class="color-option"><input type="checkbox" name="colores" value="#7b2d3e"><span style="--swatch:#7b2d3e"></span>Vino</label>
+      <label class="color-option"><input type="checkbox" name="colores" value="#c5a253"><span style="--swatch:#c5a253"></span>Dorado</label>
+      <label class="color-option"><input type="checkbox" name="colores" value="#ffffff"><span style="--swatch:#ffffff"></span>Blanco</label>
+      <label class="color-option"><input type="checkbox" name="colores" value="#000000"><span style="--swatch:#000000"></span>Negro</label>
+      <label class="color-option"><input type="checkbox" name="colores" value="#1e4b7a"><span style="--swatch:#1e4b7a"></span>Azul</label>
+      <label class="color-option"><input type="checkbox" name="colores" value="#176b4d"><span style="--swatch:#176b4d"></span>Verde</label>
+      <label class="color-option"><input type="checkbox" name="colores" value="#8b5a2b"><span style="--swatch:#8b5a2b"></span>Marrón</label>
+      <label class="color-option"><input type="checkbox" name="colores" value="#d9c7a2"><span style="--swatch:#d9c7a2"></span>Beige</label>
+      <label class="color-option"><input type="checkbox" name="colores" value="#808080"><span style="--swatch:#808080"></span>Gris</label>
+      <label class="color-option color-custom-toggle"><input type="checkbox" name="usar_color_personalizado" value="1">Otro color</label>
+      <label class="color-custom-picker" for="color-personalizado">Elige cualquier color
+        <input id="color-personalizado" type="color" name="color_personalizado" value="#8b5a2b">
+      </label>
+    </fieldset>
+    <label>Acabado<select name="acabado"><option value="">Por coordinar</option><option>Bordado</option><option>Estampado</option></select></label>
+    <label>Imagen de diseño<input type="file" name="diseno" accept="image/jpeg,image/png,image/webp"></label>
+    <label class="full">Imagen de referencia<input type="file" name="referencia" accept="image/jpeg,image/png,image/webp"></label>
+    <label class="full">Descripción adicional<textarea name="descripcion" rows="4" maxlength="2000" placeholder="Nombres, escudos, bordados u otros detalles"></textarea></label>
+    <div class="full request-actions"><button class="btn lleno">Pedir</button>
+      <button class="btn" type="button" onclick="history.back()">Regresar al anterior</button></div>
+  </form>
+</section>
+{% endblock %}

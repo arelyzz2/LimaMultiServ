@@ -1,0 +1,18 @@
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { map } from 'rxjs';
+import { SessionService } from '../observable/session.service';
+
+export const adminGuard: CanActivateFn = () => {
+  const session = inject(SessionService);
+  const router = inject(Router);
+  return session.restore().pipe(
+    map((user) => {
+      if (!user) {
+        return router.createUrlTree(['/login']);
+      }
+
+      return user.dueno || router.createUrlTree(['/inicio']);
+    }),
+  );
+};

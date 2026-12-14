@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% block titulo %}Recuperar contraseña · LimaMultiServ{% endblock %}{% block cuerpo %}
+<main class="auth-page">
+  <section class="auth-art">
+    <a class="logo" href="{{ url_for('cliente.inicio') }}">LimaMultiServ</a>
+    <div class="auth-message">
+      <span class="auth-kicker">Tu cuenta, siempre contigo</span>
+      <h1>Recupera el acceso a tu cuenta.</h1>
+      <p>Te enviaremos un código temporal al correo o teléfono asociado a tu perfil.</p>
+    </div>
+    <span class="auth-caption">Bordados artesanales · Abancay, Apurímac</span>
+  </section>
+  <section class="auth-panel">
+    <form class="auth auth-card" method="post" action="{{ url_for('recuperacion.recuperar') }}">
+      <div class="auth-emblem" aria-hidden="true">✦</div>
+      <span class="auth-kicker">Recuperación segura</span>
+      <h2>{% if etapa == "solicitar" %}Recuperar contraseña{% else %}Verificar código{% endif %}</h2>
+      {% for m in get_flashed_messages() %}<div class="aviso">{{ m }}</div>{% endfor %}
+      {% if etapa == "solicitar" %}
+        <label>Tipo de cuenta
+          <select name="tipo_cuenta" required>
+            <option value="cliente" {{ 'selected' if tipo_cuenta == 'cliente' }}>Cliente</option>
+            <option value="duena" {{ 'selected' if tipo_cuenta == 'duena' }}>Dueña</option>
+          </select>
+        </label>
+        <label>Correo o teléfono<input name="identificador" value="{{ identificador }}" maxlength="254" autocomplete="email tel" placeholder="tu@correo.com o +519..." required></label>
+        <button class="btn lleno auth-submit">Enviar código <span aria-hidden="true">→</span></button>
+      {% else %}
+        <p class="auth-intro">Si los datos corresponden a una cuenta, recibirás un código. Revisa tu correo o teléfono.</p>
+        <input type="hidden" name="etapa" value="verificar">
+        <input type="hidden" name="identificador" value="{{ identificador }}">
+        <input type="hidden" name="tipo_cuenta" value="{{ tipo_cuenta }}">
+        <label>Código de verificación<input name="codigo" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code" required></label>
+        <label>Nueva contraseña<input type="password" name="nueva_password" minlength="6" maxlength="128" autocomplete="new-password" required></label>
+        <label>Confirmar nueva contraseña<input type="password" name="confirmar_password" minlength="6" maxlength="128" autocomplete="new-password" required></label>
+        <button class="btn lleno auth-submit">Restablecer contraseña <span aria-hidden="true">→</span></button>
+      {% endif %}
+      <a class="auth-back" href="{{ url_for('auth.login') }}">← Volver a iniciar sesión</a>
+    </form>
+  </section>
+</main>{% endblock %}

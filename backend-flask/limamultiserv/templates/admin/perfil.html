@@ -1,0 +1,25 @@
+{% extends "admin/_marco.html" %}{% set titulo_barra = "Mi perfil" %}{% set activo = "Mi perfil" %}{% set fecha_hoy = "" %}
+{% block contenido %}
+<section class="panel account-panel account-profile-panel">
+  <div class="account-section-heading">
+    <div><span class="auth-kicker">Cuenta de administración</span><h2>Mis datos personales</h2></div>
+  </div>
+  <p class="account-help">Actualiza tu información. Se solicitará tu contraseña actual para guardar cualquier cambio.</p>
+  <form class="account-form" method="post" enctype="multipart/form-data" action="{{ url_for('admin.perfil') }}">
+    <div class="profile-identity account-full">
+      <span class="profile-photo">{% if foto %}<img src="{{ url_for('cuenta.avatar', filename=foto) }}" alt="Foto de perfil de {{ nombre }}">{% else %}{{ nombre[0]|upper if nombre else 'D' }}{% endif %}</span>
+      <div class="profile-photo-details"><h3>Tu foto de perfil</h3><p>Una imagen para personalizar tu cuenta. JPG, PNG o WEBP.</p>
+        <label class="profile-photo-upload">Subir o cambiar foto<input type="file" name="foto" accept="image/jpeg,image/png,image/webp"></label>
+      </div>
+    </div>
+    <label>Nombre completo<input name="nombre" value="{{ nombre }}" maxlength="100" autocomplete="name" required></label>
+    <label>Correo electrónico<input type="email" name="correo" value="{{ correo }}" maxlength="120" autocomplete="email" required></label>
+    <label class="account-full">Teléfono de contacto<input name="telefono" value="{{ telefono }}" maxlength="30" autocomplete="tel" placeholder="Tu número de teléfono"></label>
+    <div class="account-password-heading"><h3>Confirmar y cambiar contraseña</h3><p>Ingresa tu contraseña actual para confirmar. Deja los campos nuevos vacíos si no deseas cambiarla.</p></div>
+    <label>Contraseña actual<input type="password" name="clave_actual" autocomplete="current-password" required></label>
+    <label>Nueva contraseña<input type="password" name="clave_nueva" minlength="6" maxlength="128" autocomplete="new-password"></label>
+    <label class="account-full">Confirmar nueva contraseña<input type="password" name="confirmar_clave" minlength="6" maxlength="128" autocomplete="new-password"></label>
+    <div class="account-full"><button class="btn lleno">Guardar cambios</button></div>
+  </form>
+</section>
+{% endblock %}

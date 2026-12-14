@@ -1,0 +1,56 @@
+<main class="auth-page">
+  <section class="auth-art">
+    <a class="logo" routerLink="/inicio">LimaMultiServ</a>
+    <div class="auth-message">
+      <span class="auth-kicker">Tradición hecha a mano</span>
+      <h1>Detalles que honran nuestra fe y nuestras raíces.</h1>
+      <p>Confecciones bordadas con dedicación para acompañar tus celebraciones más especiales.</p>
+    </div>
+    <span class="auth-caption">Bordados artesanales · Abancay, Apurímac</span>
+  </section>
+  <section class="auth-panel">
+    <form class="auth auth-card" (ngSubmit)="submit()">
+      <div class="auth-emblem" aria-hidden="true">✦</div>
+      <span class="auth-kicker">Qué gusto tenerte de vuelta</span>
+      <h2>Inicia sesión</h2>
+      <p class="auth-intro">
+        Los clientes pueden solicitar y consultar pedidos. La dueña inicia aquí con su cuenta privada.
+      </p>
+      @if (errorMessage) {
+        <div class="aviso" role="alert">{{ errorMessage }}</div>
+      }
+      <label>
+        Correo electrónico
+        <input
+          type="email"
+          name="correo"
+          [(ngModel)]="correo"
+          placeholder="tu@correo.com"
+          autocomplete="email"
+          required
+        />
+      </label>
+      <label>
+        Contraseña
+        <input
+          type="password"
+          name="clave"
+          [(ngModel)]="clave"
+          placeholder="Tu contraseña"
+          autocomplete="current-password"
+          required
+        />
+      </label>
+      <button class="btn lleno auth-submit" type="submit">
+        Iniciar sesión <span aria-hidden="true">→</span>
+      </button>
+      <p class="auth-switch">
+        ¿Olvidaste tu contraseña? <a class="link" routerLink="/recuperar">Recupérala aquí</a>
+      </p>
+      <p class="auth-switch">
+        ¿Aún no tienes cuenta? <a class="link" routerLink="/registro">Regístrate aquí</a>
+      </p>
+      <a class="auth-back" routerLink="/inicio">← Volver a la página principal</a>
+    </form>
+  </section>
+</main>

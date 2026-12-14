@@ -1,0 +1,54 @@
+@if (errorMessage) {
+  <p class="aviso" role="alert">{{ errorMessage }}</p>
+} @else if (cliente) {
+  <section class="account-welcome">
+    <div>
+      <span class="auth-kicker">Tu espacio personal</span>
+      <h2>¡Hola, {{ cliente.nombre }}!</h2>
+      <p>Consulta tus pedidos o cuéntanos qué te gustaría confeccionar.</p>
+    </div>
+    <div class="account-order-actions">
+      <a class="btn lleno" routerLink="/cuenta/solicitud">Pedir del catálogo</a>
+      <a class="btn" routerLink="/cuenta/personalizar">Personalizar pedido</a>
+      <a class="btn" routerLink="/cuenta/chat">Hablar con la dueña</a>
+    </div>
+  </section>
+  <div class="account-stats">
+    <article class="account-stat"><span>Pedidos registrados</span><b>{{ total }}</b></article>
+    <article class="account-stat"><span>Pendientes</span><b>{{ pendientes }}</b></article>
+    <article class="account-stat">
+      <span>Datos de contacto</span>
+      <b class="account-stat-text">{{ cliente.telefono || 'Agrega tu teléfono' }}</b>
+    </article>
+  </div>
+  <section class="panel account-panel">
+    <div class="account-section-heading">
+      <div><span class="auth-kicker">Seguimiento</span><h2>Pedidos recientes</h2></div>
+      <a class="link" routerLink="/cuenta/pedidos">Ver todos</a>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Producto / trabajo</th><th>Cantidad</th><th>Fecha de entrega</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        @for (pedido of pedidos; track pedido.id) {
+          <tr>
+            <td>{{ pedido.producto || pedido.tipo }}</td>
+            <td>{{ pedido.cantidad }}</td>
+            <td>{{ formatDate(pedido.entrega) }}</td>
+            <td>
+              <span [class]="'tag ' + pedido.estado.replace(' ', '-')">{{ pedido.estado }}</span>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4">Aún no tienes pedidos. Cuando envíes una solicitud, podrás seguirla aquí.</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+  <a class="account-edit-prompt" routerLink="/cuenta/perfil">
+    <span>◉</span>
+    <div><b>¿Tus datos cambiaron?</b><small>Actualiza tu perfil para que podamos contactarte.</small></div>
+    <strong>Editar perfil →</strong>
+  </a>
+}

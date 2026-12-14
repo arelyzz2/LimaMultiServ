@@ -1,0 +1,13 @@
+{% extends "admin/_marco.html" %}{% set titulo_barra = "Reportes" %}{% set activo = "Reportes" %}{% set fecha_hoy = "" %}
+{% block contenido %}
+<div class="panel">
+  <h2>Resumen operativo</h2>
+  <div class="cards">
+    {% for estado, cantidad in reporte.estados.items() %}<article class="card"><b>{{ cantidad }}</b><span>{{ estado }}</span></article>{% endfor %}
+  </div>
+  <h3>Productos más solicitados</h3>
+  <ol>{% for producto, cantidad in reporte.productos %}<li>{{ producto }} · {{ cantidad }}</li>{% else %}<li>No hay pedidos.</li>{% endfor %}</ol>
+  <h3>Pagos</h3>
+  <ul>{% for estado, monto in reporte.pagos.items() %}<li>{{ estado }}: S/ {{ '%.2f'|format(monto) }}</li>{% else %}<li>No hay pagos registrados.</li>{% endfor %}</ul>
+</div>
+{% endblock %}

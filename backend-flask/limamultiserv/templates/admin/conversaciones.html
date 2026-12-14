@@ -1,0 +1,17 @@
+{% extends "admin/_marco.html" %}{% set titulo_barra = "Conversaciones" %}{% set activo = "Conversaciones" %}{% set fecha_hoy = "" %}
+{% block contenido %}
+<section class="panel">
+  <div class="account-section-heading"><div><span class="auth-kicker">Atención a clientes</span><h2>Mensajes recibidos</h2></div></div>
+  <div class="conversation-list">
+    {% for chat in conversaciones %}
+      <a class="conversation-item" href="{{ url_for('admin.conversacion', correo=chat.correo) }}">
+        <span class="conversation-avatar">{{ chat.nombre[0]|upper }}</span>
+        <span class="conversation-summary"><b>{{ chat.nombre }}</b><small>{{ chat.correo }}</small><span>{{ chat.mensaje }}</span></span>
+        <span class="conversation-meta"><time>{{ chat.creado_en }}</time><small>{{ chat.cantidad }} mensajes</small><strong>Ver chat →</strong></span>
+      </a>
+    {% else %}
+      <p class="empty-state">Todavía no hay conversaciones. Los mensajes de tus clientes aparecerán aquí.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

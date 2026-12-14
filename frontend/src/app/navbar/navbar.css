@@ -1,0 +1,39 @@
+.site-header {
+  align-items: center;
+  background: #fff;
+  box-shadow: 0 2px 12px rgb(118 45 66 / 8%);
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 6vw, 5rem);
+}
+
+.brand {
+  color: #762d42;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+nav {
+  align-items: center;
+  display: flex;
+  gap: 1.5rem;
+}
+
+a {
+  color: #3b2a2f;
+  text-decoration: none;
+}
+
+a.active,
+.login-link {
+  color: #762d42;
+  font-weight: 600;
+}
+
+.logout-button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}

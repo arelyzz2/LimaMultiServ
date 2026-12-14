@@ -1,0 +1,20 @@
+<header class="site-header">
+  <a class="brand" routerLink="/inicio">LimaMultiServ</a>
+  <nav aria-label="Navegación principal">
+    <a routerLink="/inicio" routerLinkActive="active">Inicio</a>
+    <a routerLink="/catalogo" routerLinkActive="active">Catálogo</a>
+    <a routerLink="/nuestra-historia" routerLinkActive="active">Nuestra historia</a>
+    @if (user$ | async; as user) {
+      <a [routerLink]="user.dueno ? '/admin' : '/cuenta'">
+        {{ user.dueno ? 'Panel del negocio' : 'Mi panel' }}
+      </a>
+      <button class="login-link logout-button" type="button" (click)="logout()">Cerrar sesión</button>
+    } @else {
+      <a class="login-link" routerLink="/login">Ingresar</a>
+      <a routerLink="/registro">Registrarse</a>
+    }
+  </nav>
+  @if (errorMessage) {
+    <span class="sr-only" role="alert">{{ errorMessage }}</span>
+  }
+</header>

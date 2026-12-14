@@ -51,6 +51,44 @@ Si tu MySQL tiene otra contraseña, define variables de entorno antes de ejecuta
 - Windows PowerShell: `$env:DB_USER="root"; $env:DB_PASSWORD="tu_clave"`
 - Opcional: `$env:DB_URL="jdbc:mysql://localhost:3306/limamultiserv?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=America/Lima&allowPublicKeyRetrieval=true"`
 
+### Cuenta privada de la dueña
+
+Spring Boot crea o actualiza la cuenta privada al iniciar. Configure las variables
+en PowerShell; no guarde contraseñas en el repositorio:
+
+```powershell
+$env:OWNER_EMAIL = "correo-de-la-duena@ejemplo.com"
+$env:OWNER_PASSWORD = "use-una-clave-larga-y-unica"
+$env:OWNER_NAME = "Dueña de LimaMultiServ"
+```
+
+La contraseña se guarda con BCrypt en `cuentas_duena`. Para cambiarla, actualice
+`OWNER_PASSWORD` y reinicie Spring Boot. La API valida el acceso en
+`POST /api/auth/owner/login`.
+
+Para ejecutar el portal Flask, configure el mismo `OWNER_EMAIL`, una clave de
+sesión privada y la URL de Spring Boot desde `frontend/limamultiserv`:
+
+```powershell
+$env:OWNER_EMAIL = "correo-de-la-duena@ejemplo.com"
+$env:FLASK_SECRET_KEY = "otra-clave-larga-y-aleatoria"
+$env:OWNER_AUTH_URL = "http://127.0.0.1:8080/api/auth/owner/login"
+$env:OWNER_API_BASE_URL = "http://127.0.0.1:8080/api/auth/owner"
+$env:SMTP_USERNAME = "tu-cuenta@gmail.com"
+$env:SMTP_APP_PASSWORD = "contraseña-de-aplicación-de-google"
+$env:SMTP_FROM = "tu-cuenta@gmail.com"
+$env:TWILIO_ACCOUNT_SID = "tu-account-sid"
+$env:TWILIO_AUTH_TOKEN = "tu-auth-token"
+$env:TWILIO_FROM_NUMBER = "+15005550006"
+python app.py
+```
+
+La recuperación de contraseña envía códigos por Gmail SMTP o Twilio SMS. Configura
+las credenciales en las variables indicadas antes de iniciar Spring Boot y Flask;
+no uses la contraseña normal de Gmail. El puerto SMTP predeterminado es `587` y
+se puede cambiar con `SMTP_PORT`. La cuenta de Twilio debe tener habilitado el
+envío de mensajes a los números de destino.
+
 ## 6. Ejecutar
 Desde la carpeta donde está `pom.xml`:
 ```bash
@@ -59,7 +97,28 @@ mvn spring-boot:run
 ```
 API disponible en `http://localhost:8080`.
 
+Desde la carpeta `frontend/limamultiserv` se puede ejecutar el portal Flask:
+
+```powershell
+$env:OWNER_EMAIL = "correo-de-la-duena@ejemplo.com"
+$env:FLASK_SECRET_KEY = "clave-de-sesion-larga-y-aleatoria"
+$env:SESSION_COOKIE_SECURE = "false"
+python app.py
+```
+
+Variables adicionales opcionales:
+
+- `DATABASE_PATH`: ruta completa de la base SQLite.
+- `OWNER_AUTH_URL`: URL de inicio de sesión de la dueña en Spring Boot.
+- `OWNER_API_BASE_URL`: URL base de las operaciones de perfil y recuperación.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_APP_PASSWORD`, `SMTP_FROM`: envío de códigos por correo.
+- `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`: envío de códigos por SMS.
+- `FLASK_HOST`, `FLASK_PORT`, `FLASK_DEBUG`: servidor de desarrollo Flask.
+
 ## 7. Endpoints principales
+
+### Acceso privado
+- `POST /api/auth/owner/login` — validar correo y contraseña de la dueña configurada.
 
 ### Clientes
 - `POST /api/clientes` — registrar
@@ -140,7 +199,18 @@ Estados: `REGISTRADO`, `EN_REVISION`, `ACEPTADO`, `EN_CONFECCION`, `LISTO`, `ENT
 - **D — Inversión de dependencias:** controladores dependen de interfaces de servicio; servicios reciben repositorios por constructor.
 
 ## 9. Alcance y limitaciones de esta versión
-Incluye registro y consulta de clientes, catálogo, registro de pedidos estándar/personalizados y seguimiento de estados. No incluye pagos en línea, delivery, aplicación móvil, cálculo automático de cotización personalizada, IA ni control detallado de producción, de acuerdo con el Entregable 01. La autenticación/roles y la carga real de imágenes quedan como siguiente incremento.
+Incluye registro y consulta de clientes, catálogo, pedidos estándar/personalizados,
+seguimiento de estados y validación de la cuenta privada de la dueña. El portal Flask
+añade pedidos con imágenes por carpeta, chat persistente cliente-dueña y gestión de
+conversaciones/calendario. También incluye cotizaciones deterministas, aprobación de
+cotizaciones por el cliente, registro y confirmación de pagos con comprobante,
+etapas de producción, inventario con movimientos, alertas de stock mínimo y reportes
+operativos básicos.
+
+No incluye servicios de delivery, reparto o seguimiento de repartidores, inteligencia
+artificial, aplicación móvil ni integración directa con una pasarela externa. La
+pasarela puede conectarse posteriormente mediante credenciales y webhooks; esta
+versión registra pagos, métodos y comprobantes de forma administrable.
 
 ## 10. Git y GitHub
 Consultar `docs/plan-github.md`. No subir contraseñas ni datos reales de clientes al repositorio.

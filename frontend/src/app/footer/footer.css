@@ -1,0 +1,12 @@
+.site-footer {
+  align-items: center;
+  background: #762d42;
+  color: #f7f3ee;
+  display: flex;
+  justify-content: space-between;
+  padding: 1.5rem clamp(1rem, 6vw, 5rem);
+}
+
+.site-footer .link {
+  color: #d6b98c;
+}

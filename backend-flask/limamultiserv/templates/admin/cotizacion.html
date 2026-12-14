@@ -1,0 +1,15 @@
+{% extends "admin/_marco.html" %}{% set titulo_barra = "Cotización del pedido" %}{% set activo = "Pedidos" %}{% set fecha_hoy = "" %}
+{% block contenido %}
+<div class="panel">
+  <a class="link" href="{{ url_for('admin.detalle', pid=p.id) }}">Volver al pedido</a>
+  <h2>Pedido de {{ p.cliente }}</h2>
+  <p>{{ cotizacion.detalles }}</p>
+  <p><b>Estado:</b> {{ cotizacion.estado }}</p>
+  <form class="pedido admin-form" method="post">
+    <label>Monto cotizado (S/)
+      <input type="number" name="monto" min="0.01" step="0.01" value="{{ '%.2f'|format(cotizacion.monto) }}">
+    </label>
+    <div class="full"><button class="btn lleno">Guardar y enviar para aprobación</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} · Mi cuenta · LimaMultiServ{% endblock %}
+{% block cuerpo %}
+<div class="account-layout">
+  <aside class="account-side">
+    <a class="account-logo" href="{{ url_for('cliente.inicio') }}">LimaMultiServ</a>
+    <div class="account-user">
+      <span class="account-avatar">{% if session.foto %}<img src="{{ url_for('cuenta.avatar', filename=session.foto) }}" alt="Foto de perfil">{% else %}{{ session.nombre[0]|upper }}{% endif %}</span>
+      <div><b>{{ session.nombre }}</b><small>Mi cuenta</small></div>
+    </div>
+    <a class="account-profile-shortcut {{ 'active' if activo == 'Mi perfil' }}" href="{{ url_for('cuenta.perfil') }}">
+      <span aria-hidden="true">◉</span><div><b>Mi perfil</b><small>Editar mis datos</small></div><strong>→</strong>
+    </a>
+    <nav class="account-nav" aria-label="Navegación de mi cuenta">
+      <a href="{{ url_for('cliente.catalogo') }}"><span>▦</span> Elegir del catálogo</a>
+      <a class="{{ 'active' if activo == 'Resumen' }}" href="{{ url_for('cuenta.panel') }}"><span>⌂</span> Resumen</a>
+      <a class="{{ 'active' if activo == 'Mis pedidos' }}" href="{{ url_for('cuenta.pedidos') }}"><span>▤</span> Mis pedidos</a>
+      <a class="{{ 'active' if activo == 'Nueva solicitud' }}" href="{{ url_for('cuenta.solicitud') }}"><span>✦</span> Nueva solicitud</a>
+      <a class="{{ 'active' if activo == 'Personalizar pedido' }}" href="{{ url_for('cuenta.personalizar') }}"><span>✧</span> Personalizar pedido</a>
+      <a class="{{ 'active' if activo == 'Chat con la dueña' }}" href="{{ url_for('cuenta.chat') }}"><span>▤</span> Chat con la dueña</a>
+    </nav>
+    <a class="account-logout" href="{{ url_for('auth.salir') }}"><span aria-hidden="true">↪</span> Cerrar sesión</a>
+  </aside>
+  <main class="account-main">
+    <header class="account-topbar">
+      <div><span class="auth-kicker">Área de cliente</span><h1>{{ titulo }}</h1></div>
+      <a class="account-catalog-link" href="{{ url_for('cliente.catalogo') }}">Ver catálogo <span aria-hidden="true">→</span></a>
+    </header>
+    <div class="account-content">
+      {% for m in get_flashed_messages() %}<div class="aviso">{{ m }}</div>{% endfor %}
+      {% block contenido %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

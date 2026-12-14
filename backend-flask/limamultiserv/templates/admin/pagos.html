@@ -1,0 +1,16 @@
+{% extends "admin/_marco.html" %}{% set titulo_barra = "Pagos" %}{% set activo = "Pagos" %}{% set fecha_hoy = "" %}
+{% block contenido %}
+<div class="panel">
+  <div class="account-table-wrap"><table><thead><tr><th>Pedido</th><th>Monto</th><th>Método</th><th>Referencia</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+  {% for pago in pagos %}
+  <tr><td>#{{ pago.pedido_id }} · {{ pedidos[pago.pedido_id].cliente }}</td><td>S/ {{ '%.2f'|format(pago.monto) }}</td><td>{{ pago.metodo }}</td><td>{{ pago.referencia or '-' }}</td><td>{{ pago.estado }}</td><td>
+    {% if pago.comprobante %}<a class="link" href="{{ url_for('operaciones.comprobante', filename=pago.comprobante) }}">Comprobante</a>{% endif %}
+    {% if pago.estado == 'Pendiente' %}
+      <form method="post" action="{{ url_for('operaciones.cambiar_pago', pago_id=pago.id, estado='confirmar') }}" style="display:inline"><button class="btn">Confirmar</button></form>
+      <form method="post" action="{{ url_for('operaciones.cambiar_pago', pago_id=pago.id, estado='rechazar') }}" style="display:inline"><button class="btn">Rechazar</button></form>
+    {% endif %}
+  </td></tr>
+  {% else %}<tr><td colspan="6">No hay pagos registrados.</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endblock %}

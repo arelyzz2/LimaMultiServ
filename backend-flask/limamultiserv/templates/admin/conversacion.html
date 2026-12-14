@@ -1,0 +1,63 @@
+{% extends "admin/_marco.html" %}{% set titulo_barra = "Chat con cliente" %}{% set activo = "Conversaciones" %}{% set fecha_hoy = "" %}
+{% block contenido %}
+<section class="panel admin-chat-panel" data-chat-url="{{ url_for('admin.conversacion_mensajes', correo=correo) }}">
+  <header class="wa-chat-header">
+    <span class="wa-chat-avatar" aria-hidden="true">{{ nombre[0]|upper }}</span>
+    <div><b>{{ nombre }}</b><small>{{ correo }}</small></div>
+  </header>
+  <div class="wa-chat-main">
+    <a class="chat-back" href="{{ url_for('admin.conversaciones') }}">← Volver a conversaciones</a>
+    <div class="chat-messages" aria-live="polite" aria-label="Mensajes de la conversación">
+      {% for item in mensajes %}
+        <article class="chat-bubble {{ 'theirs' if item.emisor == 'cliente' else 'mine' }}">
+          <b>{{ nombre if item.emisor == 'cliente' else 'Tú' }}</b><p>{{ item.mensaje }}</p><time>{{ item.creado_en }}</time>
+        </article>
+      {% endfor %}
+    </div>
+    <form class="chat-compose" method="post">
+      <label class="sr-only" for="mensaje">Tu respuesta</label>
+      <textarea id="mensaje" name="mensaje" maxlength="2000" rows="1" required placeholder="Escribe un mensaje"></textarea>
+      <div class="chat-compose-actions"><span class="chat-error" role="status"></span><button class="wa-send">Enviar</button></div>
+    </form>
+  </div>
+</section>
+<script>
+(() => {
+  const panel = document.querySelector(".admin-chat-panel");
+  const messages = panel.querySelector(".chat-messages");
+  let latest = {{ mensajes[-1].id if mensajes else 0 }};
+  let loading = false;
+  messages.scrollTop = messages.scrollHeight;
+  const render = (items) => {
+    items.forEach((item) => {
+      if (item.id <= latest) return;
+      latest = item.id;
+      const bubble = document.createElement("article");
+      bubble.className = `chat-bubble ${item.emisor === "cliente" ? "theirs" : "mine"}`;
+      const author = document.createElement("b");
+      author.textContent = item.emisor === "cliente" ? {{ nombre|tojson }} : "Tú";
+      const text = document.createElement("p");
+      text.textContent = item.mensaje;
+      const time = document.createElement("time");
+      time.textContent = item.creado_en;
+      bubble.append(author, text, time);
+      messages.append(bubble);
+    });
+    if (items.length) messages.scrollTop = messages.scrollHeight;
+  };
+  window.setInterval(async () => {
+    if (loading) return;
+    loading = true;
+    try {
+      const response = await fetch(`${panel.dataset.chatUrl}?desde=${latest}`, { credentials: "same-origin" });
+      if (!response.ok) throw new Error("No se pudieron actualizar los mensajes.");
+      render(await response.json());
+    } catch (reason) {
+      panel.querySelector(".chat-error").textContent = reason.message;
+    } finally {
+      loading = false;
+    }
+  }, 4000);
+})();
+</script>
+{% endblock %}

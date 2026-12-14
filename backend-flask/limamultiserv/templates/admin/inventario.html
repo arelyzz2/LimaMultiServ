@@ -1,0 +1,26 @@
+{% extends "admin/_marco.html" %}{% set titulo_barra = "Inventario" %}{% set activo = "Inventario" %}{% set fecha_hoy = "" %}
+{% block contenido %}
+<div class="panel">
+  <h2>Insumos y materiales</h2>
+  <form class="pedido admin-form" method="post">
+    <input type="hidden" name="accion" value="crear">
+    <label>Nombre<input name="nombre" required maxlength="100"></label>
+    <label>Unidad<input name="unidad" required maxlength="20" placeholder="metros, piezas..."></label>
+    <label>Stock inicial<input type="number" name="stock" min="0" step="0.01" value="0"></label>
+    <label>Stock mínimo<input type="number" name="minimo" min="0" step="0.01" value="0"></label>
+    <div class="full"><button class="btn lleno">Agregar insumo</button></div>
+  </form>
+  <div class="account-table-wrap" style="margin-top:20px"><table><thead><tr><th>Insumo</th><th>Stock</th><th>Mínimo</th><th>Estado</th><th>Movimiento</th></tr></thead><tbody>
+  {% for item in items %}
+  <tr><td>{{ item.nombre }}</td><td>{{ item.stock }} {{ item.unidad }}</td><td>{{ item.minimo }} {{ item.unidad }}</td><td>{{ 'Bajo stock' if item.stock <= item.minimo else 'Disponible' }}</td><td>
+    <form method="post"><input type="hidden" name="accion" value="movimiento"><input type="hidden" name="item_id" value="{{ item.id }}">
+      <select name="tipo"><option>Entrada</option><option>Salida</option></select>
+      <input type="number" name="cantidad" min="0.01" step="0.01" required>
+      <input name="motivo" maxlength="200" placeholder="Motivo">
+      <button class="btn">Registrar</button>
+    </form>
+  </td></tr>
+  {% else %}<tr><td colspan="5">No hay insumos registrados.</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endblock %}

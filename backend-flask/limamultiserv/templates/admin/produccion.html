@@ -1,0 +1,19 @@
+{% extends "admin/_marco.html" %}{% set titulo_barra = "Control de producción" %}{% set activo = "Pedidos" %}{% set fecha_hoy = "" %}
+{% block contenido %}
+<div class="panel">
+  <a class="link" href="{{ url_for('admin.detalle', pid=p.id) }}">Volver al pedido</a>
+  <h2>Pedido #{{ p.id }} · {{ p.cliente }}</h2>
+  {% for etapa in etapas %}
+  <form class="pedido admin-form" method="post" style="margin:12px 0">
+    <input type="hidden" name="etapa_id" value="{{ etapa.id }}">
+    <b class="full">{{ etapa.etapa }}</b>
+    <label>Responsable<input name="responsable" value="{{ etapa.responsable }}" maxlength="100"></label>
+    <label>Estado<select name="estado">{% for estado in ['Pendiente','En proceso','Terminado'] %}<option {{ 'selected' if estado == etapa.estado }}>{{ estado }}</option>{% endfor %}</select></label>
+    <label>Inicio<input type="date" name="inicio" value="{{ etapa.inicio or '' }}"></label>
+    <label>Fin<input type="date" name="fin" value="{{ etapa.fin or '' }}"></label>
+    <label class="full">Observaciones<textarea name="observaciones" rows="2">{{ etapa.observaciones }}</textarea></label>
+    <div class="full"><button class="btn lleno">Guardar etapa</button></div>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

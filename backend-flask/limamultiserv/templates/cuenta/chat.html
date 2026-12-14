@@ -1,0 +1,83 @@
+{% extends "cuenta/_marco.html" %}{% set titulo = "Chat con la dueña" %}{% set activo = "Chat con la dueña" %}
+{% block contenido %}
+<section class="panel account-panel chat-panel" data-chat-url="{{ url_for('cuenta.chat_mensajes') }}">
+  <header class="wa-chat-header">
+    <span class="wa-chat-avatar" aria-hidden="true">LM</span>
+    <div><b>LimaMultiServ</b><small>Chat de atención con la dueña</small></div>
+  </header>
+  <div class="wa-chat-main">
+    <a class="chat-back" href="{{ url_for('cuenta.panel') }}">← Volver a mi cuenta</a>
+    <div class="chat-messages" aria-live="polite" aria-label="Mensajes de la conversación"></div>
+    <form class="chat-compose">
+      <label class="sr-only" for="mensaje">Tu mensaje</label>
+      <textarea id="mensaje" name="mensaje" maxlength="2000" rows="1" required placeholder="Escribe un mensaje"></textarea>
+      <div class="chat-compose-actions"><span class="chat-error" role="status"></span><button class="wa-send" aria-label="Enviar mensaje">Enviar</button></div>
+    </form>
+  </div>
+</section>
+<script>
+(() => {
+  const panel = document.querySelector(".chat-panel");
+  const messages = panel.querySelector(".chat-messages");
+  const form = panel.querySelector(".chat-compose");
+  const error = panel.querySelector(".chat-error");
+  const endpoint = panel.dataset.chatUrl;
+  let latest = 0;
+  let loading = false;
+  const render = (items) => {
+    items.forEach((item) => {
+      if (item.id <= latest) return;
+      latest = item.id;
+      const bubble = document.createElement("article");
+      bubble.className = `chat-bubble ${item.emisor === "cliente" ? "mine" : "theirs"}`;
+      const author = document.createElement("b");
+      author.textContent = item.emisor === "cliente" ? "Tú" : "Dueña";
+      const text = document.createElement("p");
+      text.textContent = item.mensaje;
+      const time = document.createElement("time");
+      time.textContent = new Date(item.creado_en).toLocaleString("es-PE");
+      bubble.append(author, text, time);
+      messages.append(bubble);
+    });
+    if (items.length) messages.scrollTop = messages.scrollHeight;
+  };
+  const refresh = async () => {
+    if (loading) return;
+    loading = true;
+    try {
+      const response = await fetch(`${endpoint}?desde=${latest}`, { credentials: "same-origin" });
+      if (!response.ok) throw new Error("No se pudieron cargar los mensajes.");
+      render(await response.json());
+    } catch (reason) {
+      error.textContent = reason.message;
+    } finally {
+      loading = false;
+    }
+  };
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("button");
+    button.disabled = true;
+    error.textContent = "";
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mensaje: form.elements.mensaje.value })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "No se pudo enviar el mensaje.");
+      form.reset();
+      render([result]);
+    } catch (reason) {
+      error.textContent = reason.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  refresh();
+  window.setInterval(refresh, 4000);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "cuenta/_marco.html" %}{% set titulo = "Pedido del catálogo" %}{% set activo = "Nueva solicitud" %}
+{% block contenido %}
+<section class="panel account-panel account-request-panel">
+  <span class="auth-kicker">Pedido normal</span>
+  <h2>Elige tu producto y la cantidad</h2>
+  <p class="account-help">Este formulario es para pedir un modelo del catálogo. Si necesitas un diseño especial, usa el módulo de pedido personalizado.</p>
+  <form class="pedido account-request-form" method="post" action="{{ url_for('cliente.pedido_normal') }}">
+    {% if producto %}
+      <div class="account-product-selection">
+        <img src="{{ url_for('static', filename='img/'+producto.imagen) }}" alt="{{ producto.nombre }}">
+        <div><span class="auth-kicker">Producto elegido</span><h3>{{ producto.nombre }}</h3>
+          <p>{{ producto.categoria }} · {{ precio(producto.precio) }}</p></div>
+      </div>
+      <input type="hidden" name="producto_id" value="{{ producto.id }}">
+    {% else %}
+      <label class="full">Producto del catálogo
+        <select name="producto_id" required>
+          <option value="">Selecciona un producto</option>
+          {% for item in productos %}<option value="{{ item.id }}">{{ item.nombre }} · {{ item.categoria }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    <label>Cantidad<input type="number" name="cantidad" min="1" max="1000" step="1" value="1" required></label>
+    <div class="full request-actions"><button class="btn lleno">Pedir</button>
+      <button class="btn" type="button" onclick="history.back()">Regresar al anterior</button></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block titulo %}Catálogo · LimaMultiServ{% endblock %}
+{% block cuerpo %}
+<header class="top"><div class="wrap">
+  <a class="logo" href="{{ url_for('cliente.inicio') }}">LimaMultiServ</a>
+  <nav><a href="{{ url_for('cliente.inicio') }}">Inicio</a><a href="{{ url_for('cliente.catalogo') }}">Catálogo</a>
+    <a href="{{ url_for('cliente.nuestra_historia') }}">Nuestra historia</a></nav>
+  <form class="top-search" method="get" action="{{ url_for('cliente.catalogo') }}" role="search">
+    {% if categoria %}<input type="hidden" name="categoria" value="{{ categoria }}">{% endif %}
+    <input type="search" name="q" value="{{ busqueda }}" placeholder="Buscar capas, bandas, banderas..." aria-label="Buscar productos">
+    <button type="submit" aria-label="Buscar">⌕</button>
+  </form>
+  <div class="acc">
+  {% if session.correo %}
+    <a class="btn lleno" href="{{ url_for('admin.panel') if session.dueno else url_for('cuenta.panel') }}">{{ 'Panel del negocio' if session.dueno else 'Mi panel' }}</a>
+  {% else %}<a class="btn" href="{{ url_for('auth.login') }}">Iniciar sesión</a>
+  <a class="btn lleno" href="{{ url_for('auth.registro') }}">Registrarse</a>{% endif %}</div>
+</div></header>
+
+<main class="catalog-page">
+  <div class="wrap">
+    <a class="public-back" href="{{ url_for('cliente.inicio') }}">← Volver al inicio</a>
+    <div class="cab">
+      <span class="auth-kicker">Explora nuestro catálogo</span>
+      <h1>{% if busqueda %}Resultados para "{{ busqueda }}"{% elif categoria %}{{ categoria }}{% else %}Todos nuestros productos{% endif %}</h1>
+      <p>Encuentra la confección ideal para tu celebración.</p>
+    </div>
+    <nav class="catalog-filters" aria-label="Filtrar por categoría">
+      <a class="{{ 'on' if not categoria }}" href="{{ url_for('cliente.catalogo', q=busqueda or None) }}">Todos</a>
+      {% for nombre in categorias %}
+        <a class="{{ 'on' if categoria == nombre }}" href="{{ url_for('cliente.catalogo', categoria=nombre, q=busqueda or None) }}">{{ nombre }}</a>
+      {% endfor %}
+    </nav>
+    <div class="grid4">{% for p in productos %}
+      <article class="card">
+        <div class="foto" style="background-image:url('{{ url_for('static', filename='img/'+p.imagen) }}')"></div>
+        <div class="cuerpo">
+          <span class="catalog-product-category">{{ p.categoria }}</span>
+          <h2>{{ p.nombre }}</h2>
+          <p>{{ p.descripcion }}</p>
+          <span class="precio">{{ precio(p.precio) }}</span>
+          <a class="btn lleno" href="{{ url_for('admin.catalogo') if session.dueno else url_for('cuenta.solicitud', producto_id=p.id) if session.correo else url_for('auth.login', producto_id=p.id) }}">{{ 'Editar catálogo' if session.dueno else 'Solicitar' }}</a>
+        </div>
+      </article>
+    {% else %}
+      <p class="catalog-empty">No encontramos productos con esos filtros.</p>
+    {% endfor %}</div>
+    <section class="catalog-showcase" aria-labelledby="catalog-showcase-title">
+      <div class="catalog-showcase-heading">
+        <span class="auth-kicker">Hecho en nuestro taller</span>
+        <h2 id="catalog-showcase-title">Galería de confecciones</h2>
+        <p>Algunos de nuestros bordados y trabajos personalizados.</p>
+      </div>
+      <div class="catalog-gallery">
+        <figure class="catalog-gallery-card">
+          <div class="catalog-gallery-image"><img src="{{ url_for('static', filename='img/capa-santa-rosa.png') }}" alt="Capa patronal roja bordada en honor a Santa Rosa de Lima"></div>
+          <figcaption><h3>Capa patronal Santa Rosa</h3><span>Bordado ceremonial</span></figcaption>
+        </figure>
+        <figure class="catalog-gallery-card">
+          <div class="catalog-gallery-image"><img src="{{ url_for('static', filename='img/estandarte-senor-huanca.png') }}" alt="Estandarte bordado dedicado al Señor de Huanca"></div>
+          <figcaption><h3>Estandarte Señor de Huanca</h3><span>Diseño personalizado</span></figcaption>
+        </figure>
+        <figure class="catalog-gallery-card">
+          <div class="catalog-gallery-image"><img src="{{ url_for('static', filename='img/estandarte-apurimac.png') }}" alt="Estandarte institucional del Gobierno Regional de Apurímac"></div>
+          <figcaption><h3>Estandarte institucional</h3><span>Apurímac</span></figcaption>
+        </figure>
+        <figure class="catalog-gallery-card">
+          <div class="catalog-gallery-image"><img src="{{ url_for('static', filename='img/bandas-honor.png') }}" alt="Dos bandas bordadas con detalles dorados"></div>
+          <figcaption><h3>Bandas de honor</h3><span>Bordado en alto relieve</span></figcaption>
+        </figure>
+        <figure class="catalog-gallery-card">
+          <div class="catalog-gallery-image"><img src="{{ url_for('static', filename='img/estandarte-ceba.png') }}" alt="Estandarte del CEBA Miguel Grau de Abancay"></div>
+          <figcaption><h3>Estandarte institucional CEBA</h3><span>Confección a medida</span></figcaption>
+        </figure>
+        <figure class="catalog-gallery-card">
+          <div class="catalog-gallery-image"><img src="{{ url_for('static', filename='img/capa-patronal-dorada.png') }}" alt="Capa patronal oscura con bordados dorados"></div>
+          <figcaption><h3>Capa patronal bordada</h3><span>Detalles artesanales</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}
