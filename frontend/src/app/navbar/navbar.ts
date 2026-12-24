@@ -1,8 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-import { FlaskApi } from '../api/flask-api.service';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { SessionService } from '../observable/session.service';
 
 @Component({
@@ -12,7 +11,7 @@ import { SessionService } from '../observable/session.service';
   templateUrl: './navbar.html',
 })
 export class Navbar {
-  private readonly api = inject(FlaskApi);
+  private readonly router = inject(Router);
   protected readonly session = inject(SessionService);
   protected readonly user$ = this.session.session$;
   protected errorMessage = '';
@@ -28,8 +27,10 @@ export class Navbar {
 
   logout(): void {
     this.errorMessage = '';
-    this.api.logout().subscribe({
-      next: () => this.session.clearSession(),
+    this.session.logout().subscribe({
+      next: () => {
+        void this.router.navigateByUrl('/inicio');
+      },
       error: (error: HttpErrorResponse) => {
         this.errorMessage = error.error?.error ?? 'No se pudo cerrar la sesión.';
       },

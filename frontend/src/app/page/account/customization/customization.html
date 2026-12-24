@@ -1,1 +1,28 @@
-<p>customization works!</p>
+<section class="page-card">
+  <span class="eyebrow">Diseño a tu gusto</span><h2>Cuéntanos cómo imaginas tu confección</h2>
+  <p>Elige tipo y colores, describe tu idea y adjunta imágenes. Revisaremos los detalles y coordinaremos contigo el precio.</p>
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (successMessage) { <p class="notice success" role="status">{{ successMessage }}</p> }
+  <form
+    class="form-grid"
+    #customizationForm="ngForm"
+    (ngSubmit)="submit(customizationForm, designInput, referenceInput)"
+  >
+    <label>Tipo de confección<select name="tipo" [(ngModel)]="form.tipo" required><option value="">Selecciona un tipo</option><option>Capa patronal</option><option>Banda de honor</option><option>Bandera</option><option>Banderola</option><option>Otra prenda</option></select></label>
+    <label>Cantidad<input type="number" name="cantidad" [(ngModel)]="form.cantidad" min="1" max="1000" step="1" required></label>
+    <label>Tipo de tela<input name="tela" [(ngModel)]="form.tela" maxlength="100" placeholder="Ej. terciopelo, satén"></label>
+    <label>Medidas<input name="medidas" [(ngModel)]="form.medidas" maxlength="100" placeholder="Ej. 1.20 × 0.80 m"></label>
+    <fieldset class="wide color-list"><legend>Colores que te gustan</legend>
+      @for (color of colors; track color[0]) {
+        <label class="color-choice"><input type="checkbox" [value]="color[0]" [checked]="selectedColors.includes(color[0])" (change)="toggleColor(color[0], $any($event.target).checked)"><span class="swatch" [style.backgroundColor]="color[0]"></span>{{ color[1] }}</label>
+      }
+      <label class="color-choice"><input type="checkbox" name="usar_color_personalizado" [(ngModel)]="form.usar_color_personalizado">Otro color</label>
+      @if (form.usar_color_personalizado) { <label>Elige cualquier color<input type="color" name="color_personalizado" [(ngModel)]="form.color_personalizado"></label> }
+    </fieldset>
+    <label>Acabado<select name="acabado" [(ngModel)]="form.acabado"><option value="">Por coordinar</option><option>Bordado</option><option>Estampado</option></select></label>
+    <label>Imagen de diseño<input #designInput type="file" name="diseno" accept="image/jpeg,image/png,image/webp" (change)="selectFile($event, 'diseno')"></label>
+    <label class="wide">Imagen de referencia<input #referenceInput type="file" name="referencia" accept="image/jpeg,image/png,image/webp" (change)="selectFile($event, 'referencia')"></label>
+    <label class="wide">Descripción adicional<textarea name="descripcion" [(ngModel)]="form.descripcion" rows="4" maxlength="2000" placeholder="Nombres, escudos, bordados u otros detalles"></textarea></label>
+    <div class="wide actions"><button class="action" type="submit" [disabled]="submitting">{{ submitting ? 'Enviando…' : 'Enviar solicitud' }}</button></div>
+  </form>
+</section>

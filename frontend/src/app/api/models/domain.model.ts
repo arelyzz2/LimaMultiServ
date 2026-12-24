@@ -6,6 +6,7 @@ export type EstadoProduccion = EstadoPedido;
 export interface UsuarioSesion {
   correo: string;
   nombre: string;
+  rol: 'CLIENTE' | 'ADMIN';
   dueno: boolean;
   telefono?: string;
   foto?: string;
@@ -17,6 +18,7 @@ export interface Producto {
   categoria: string;
   precio: number | null;
   imagen: string;
+  imagenUrl?: string;
   destacado: boolean;
   descripcion: string;
 }
@@ -50,6 +52,14 @@ export interface MensajeChat {
   id: number;
   emisor: 'cliente' | 'duena';
   mensaje: string;
+  creado_en: string;
+}
+
+export interface Resena {
+  id: number;
+  nombre: string;
+  calificacion: number;
+  comentario: string;
   creado_en: string;
 }
 

@@ -1,1 +1,130 @@
-<p>inventory works!</p>
+<section class="page-card">
+  <header class="inventory-heading">
+    <div>
+      <span class="eyebrow">Control de materiales</span>
+      <h2>Insumos y materiales</h2>
+      <p>Revisa existencias y mantén cada movimiento al día.</p>
+    </div>
+    <span class="heading-mark" aria-hidden="true">▦</span>
+  </header>
+
+  @if (loading) { <p class="loading-state" role="status">Cargando inventario…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (successMessage) { <p class="notice success" role="status">{{ successMessage }}</p> }
+
+  @if (!loading) {
+    <section class="form-panel" aria-labelledby="new-item-title">
+      <div class="section-heading">
+        <div>
+          <h3 id="new-item-title">Agregar insumo</h3>
+          <p>Registra un material y define su nivel mínimo de existencias.</p>
+        </div>
+      </div>
+      <form class="form-grid" #addForm="ngForm" (ngSubmit)="addItem(addForm)">
+        <label>Nombre del insumo<input name="nombre" [(ngModel)]="form.nombre" maxlength="100" placeholder="Ej. Hilo de algodón" required></label>
+        <label>Unidad de medida<input name="unidad" [(ngModel)]="form.unidad" maxlength="20" placeholder="Metros, piezas…" required></label>
+        <label>Stock inicial<input type="number" name="stock" [(ngModel)]="form.stock" min="0" step="0.01"></label>
+        <label>Stock mínimo<input type="number" name="minimo" [(ngModel)]="form.minimo" min="0" step="0.01"></label>
+        <div class="wide form-actions">
+          <button class="button button-primary" type="submit" [disabled]="submitting">
+            <span aria-hidden="true">+</span>{{ submitting ? 'Guardando…' : 'Agregar insumo' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="inventory-section" aria-labelledby="inventory-title">
+      <div class="section-heading inventory-section-heading">
+        <div>
+          <h3 id="inventory-title">Inventario actual</h3>
+          <p>Actualiza las existencias registrando entradas y salidas.</p>
+        </div>
+        @if (items.length) {
+          <label class="inventory-search">
+            <span>Buscar insumo</span>
+            <input
+              type="search"
+              name="itemSearch"
+              [(ngModel)]="itemSearch"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Nombre o unidad"
+              aria-label="Buscar insumo por nombre o unidad"
+            >
+          </label>
+        }
+      </div>
+      @if (items.length) {
+        @if (filteredItems.length) {
+          <p class="result-count" aria-live="polite">{{ filteredItems.length }} {{ filteredItems.length === 1 ? 'insumo' : 'insumos' }}</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Insumo</th><th>Stock actual</th><th>Mínimo</th><th>Estado</th><th>Registrar movimiento</th></tr></thead>
+            <tbody>
+              @for (item of filteredItems; track item.id) {
+                <tr>
+                  <td><strong class="item-name">{{ item.nombre }}</strong></td>
+                  <td><strong class="stock-value">{{ item.stock }}</strong><span class="unit">{{ item.unidad }}</span></td>
+                  <td>{{ item.minimo }} <span class="unit">{{ item.unidad }}</span></td>
+                  <td>
+                    <span class="stock-status" [class.low]="item.stock <= item.minimo" [class.available]="item.stock > item.minimo">
+                      <span class="status-dot" aria-hidden="true"></span>{{ item.stock <= item.minimo ? 'Bajo stock' : 'Disponible' }}
+                    </span>
+                  </td>
+                  <td>
+                    <form class="movement-form" (ngSubmit)="registerMovement(item.id)">
+                      <label>Tipo
+                        <select [name]="'tipo_' + item.id" [(ngModel)]="getMovementForm(item.id).tipo">
+                          <option value="Entrada">Entrada</option>
+                          <option value="Salida">Salida</option>
+                        </select>
+                      </label>
+                      <label>Cantidad
+                        <input type="number" [name]="'cantidad_' + item.id" [(ngModel)]="getMovementForm(item.id).cantidad" min="0.01" step="0.01" required>
+                      </label>
+                      <label class="reason-field">Motivo
+                        <input [name]="'motivo_' + item.id" [(ngModel)]="getMovementForm(item.id).motivo" maxlength="200" placeholder="Motivo">
+                      </label>
+                      <button class="button button-secondary" type="submit" [disabled]="submitting">
+                        {{ submitting ? 'Guardando…' : 'Registrar movimiento' }}
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        } @else {
+          <div class="empty-state">
+            <strong>No encontramos insumos</strong>
+            <p>Prueba con otro nombre o unidad de medida.</p>
+          </div>
+        }
+      } @else {
+        <div class="empty-state">
+          <strong>Aún no hay insumos</strong>
+          <p>Agrega el primero desde el formulario para comenzar a controlar tu inventario.</p>
+        </div>
+      }
+    </section>
+
+    @if (movimientos.length) {
+      <section class="history-section" aria-labelledby="history-title">
+        <div class="section-heading">
+          <div>
+            <h3 id="history-title">Movimientos recientes</h3>
+            <p>Actividad más reciente del inventario.</p>
+          </div>
+        </div>
+        <ul class="movement-list">
+          @for (movimiento of movimientos; track movimiento.id) {
+            <li>
+              <strong>{{ movimiento.nombre }} · {{ movimiento.tipo }}</strong>
+              <span>{{ movimiento.cantidad }} · {{ movimiento.motivo || 'Sin motivo indicado' }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</section>

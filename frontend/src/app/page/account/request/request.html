@@ -1,1 +1,93 @@
-<p>request works!</p>
+<section class="page-card">
+  <span class="eyebrow">Pedido normal</span>
+  <h2>Elige tu producto y la cantidad</h2>
+  <p>Filtra los diseños y revisa sus imágenes antes de realizar tu pedido.</p>
+  @if (loading) { <p role="status">Cargando el catálogo…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (successMessage) { <p class="notice success" role="status">{{ successMessage }}</p> }
+  @if (!loading && !errorMessage) {
+    @if (productos.length) {
+      <form class="form-grid" (ngSubmit)="submit()">
+        <div class="order-filters wide">
+          <label>Buscar diseño
+            <input name="filtro-producto" type="search" [(ngModel)]="query" placeholder="Nombre o categoría">
+          </label>
+          <label>Filtrar por categoría
+            <select name="filtro-categoria" [(ngModel)]="categoria">
+              <option value="">Todas las categorías</option>
+              @for (nombre of categorias; track nombre) { <option [value]="nombre">{{ nombre }}</option> }
+            </select>
+          </label>
+        </div>
+        <fieldset class="product-picker wide">
+          <legend>Selecciona un producto</legend>
+          <div class="order-product-grid">
+            @for (producto of filteredProducts; track producto.id) {
+              <div class="order-product" [class.selected]="selectedProductId === producto.id">
+                <input
+                  [id]="'producto-' + producto.id"
+                  type="radio"
+                  name="productoId"
+                  [(ngModel)]="selectedProductId"
+                  [value]="producto.id"
+                  required
+                >
+                @if (!failedImageIds.has(producto.id)) {
+                  <button
+                    class="order-product-image"
+                    type="button"
+                    [attr.aria-label]="'Ampliar imagen de ' + producto.nombre"
+                    (click)="openImagePreview(producto)"
+                  >
+                    <img
+                      [src]="productImageSource(producto)"
+                      [alt]="producto.nombre"
+                      loading="lazy"
+                      (error)="onProductImageError(producto, $event)"
+                    >
+                  </button>
+                } @else {
+                  <span class="order-image-fallback">Imagen no disponible</span>
+                }
+                <label class="order-product-info" [for]="'producto-' + producto.id">
+                  <b>{{ producto.nombre }}</b>
+                  <small>{{ producto.categoria }}</small>
+                  <span>{{ formatPrice(producto.precio) }}</span>
+                </label>
+              </div>
+            } @empty {
+              <p class="empty-state">No hay productos que coincidan con esos filtros.</p>
+            }
+          </div>
+        </fieldset>
+        <label>Fecha de entrega
+          <input type="date" name="fechaEntrega" [(ngModel)]="fechaEntrega" [min]="minimumDeliveryDate" required>
+        </label>
+        <label>Cantidad
+          <input type="number" name="cantidad" [(ngModel)]="cantidad" min="1" max="1000" step="1" required>
+        </label>
+        <div class="wide actions">
+          <button class="action" type="submit" [disabled]="submitting">
+            {{ submitting ? 'Enviando…' : 'Realizar pedido' }}
+          </button>
+          <a class="secondary" routerLink="/catalogo">Ver catálogo completo</a>
+        </div>
+      </form>
+    } @else { <p class="empty-state">No hay productos disponibles en el catálogo en este momento.</p> }
+  }
+  @if (selectedImage) {
+    <div
+      class="image-preview"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Imagen ampliada"
+      tabindex="-1"
+      (click)="closeImagePreview()"
+    >
+      <button class="image-preview-close" type="button" aria-label="Cerrar imagen ampliada">
+        ×
+      </button>
+      <img [src]="selectedImage.source" [alt]="selectedImage.alt">
+    </div>
+  }
+</section>

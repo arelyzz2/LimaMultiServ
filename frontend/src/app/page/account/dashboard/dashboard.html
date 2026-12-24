@@ -1,5 +1,10 @@
-@if (errorMessage) {
-  <p class="aviso" role="alert">{{ errorMessage }}</p>
+@if (loading) {
+  <p class="aviso" role="status">Cargando tu resumen…</p>
+} @else if (errorMessage) {
+  <div class="aviso" role="alert">
+    <p>{{ errorMessage }}</p>
+    <button class="dashboard-retry" type="button" (click)="loadDashboard()">Intentar de nuevo</button>
+  </div>
 } @else if (cliente) {
   <section class="account-welcome">
     <div>
@@ -14,7 +19,7 @@
     </div>
   </section>
   <div class="account-stats">
-    <article class="account-stat"><span>Pedidos registrados</span><b>{{ total }}</b></article>
+    <article class="account-stat"><span>Pedidos realizados</span><b>{{ total }}</b></article>
     <article class="account-stat"><span>Pendientes</span><b>{{ pendientes }}</b></article>
     <article class="account-stat">
       <span>Datos de contacto</span>
@@ -23,28 +28,28 @@
   </div>
   <section class="panel account-panel">
     <div class="account-section-heading">
-      <div><span class="auth-kicker">Seguimiento</span><h2>Pedidos recientes</h2></div>
+      <div><span class="auth-kicker">Seguimiento</span><h2>Mi actividad reciente</h2></div>
       <a class="link" routerLink="/cuenta/pedidos">Ver todos</a>
     </div>
-    <table>
-      <thead>
-        <tr><th>Producto / trabajo</th><th>Cantidad</th><th>Fecha de entrega</th><th>Estado</th></tr>
-      </thead>
-      <tbody>
-        @for (pedido of pedidos; track pedido.id) {
-          <tr>
-            <td>{{ pedido.producto || pedido.tipo }}</td>
-            <td>{{ pedido.cantidad }}</td>
-            <td>{{ formatDate(pedido.entrega) }}</td>
-            <td>
-              <span [class]="'tag ' + pedido.estado.replace(' ', '-')">{{ pedido.estado }}</span>
-            </td>
-          </tr>
-        } @empty {
-          <tr><td colspan="4">Aún no tienes pedidos. Cuando envíes una solicitud, podrás seguirla aquí.</td></tr>
+    @if (recentActivity.length) {
+      <ol class="dashboard-activity">
+        @for (pedido of recentActivity; track pedido.id) {
+          <li>
+            <span class="activity-marker" aria-hidden="true">✦</span>
+            <div class="activity-description">
+              <strong>Pedido #{{ pedido.id }} · {{ pedido.producto || pedido.tipo }}</strong>
+              <span>{{ pedido.cantidad }} unidad(es) · Entrega: {{ formatDate(pedido.entrega) }}</span>
+            </div>
+            <span [class]="'tag ' + pedido.estado.replace(' ', '-')">{{ pedido.estado }}</span>
+          </li>
         }
-      </tbody>
-    </table>
+      </ol>
+    } @else {
+      <div class="dashboard-empty">
+        <p>Aún no has realizado pedidos. Cuando envíes uno, aparecerá aquí tu actividad.</p>
+        <a class="link" routerLink="/cuenta/solicitud">Realizar mi primer pedido →</a>
+      </div>
+    }
   </section>
   <a class="account-edit-prompt" routerLink="/cuenta/perfil">
     <span>◉</span>

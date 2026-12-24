@@ -1,1 +1,10 @@
-<p>conversations works!</p>
+<section class="page-card">
+  <span class="eyebrow">Atención a clientes</span><h2>Mensajes recibidos</h2>
+  @if (loading) { <p role="status">Cargando conversaciones…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (!loading && !errorMessage) {
+    @if (conversaciones.length) { <div class="conversation-list">@for (chat of conversaciones; track chat.correo) {
+      <a class="conversation" [routerLink]="['/admin/conversaciones', chat.correo]"><span class="avatar" aria-hidden="true">{{ chat.nombre.slice(0, 1).toUpperCase() }}</span><span class="summary"><b>{{ chat.nombre }}</b><small>{{ chat.correo }}</small><span>{{ chat.mensaje }}</span></span><span class="meta"><time>{{ chat.creado_en }}</time><small>{{ chat.cantidad }} mensajes</small><strong>Ver chat →</strong></span></a>
+    }</div> } @else { <p class="empty-state">Todavía no hay conversaciones. Los mensajes de tus clientes aparecerán aquí.</p> }
+  }
+</section>

@@ -9,7 +9,7 @@
     <span class="auth-caption">Confecciones especiales hechas con cariño</span>
   </section>
   <section class="auth-panel">
-    <form class="auth auth-card" (ngSubmit)="submit()">
+    <form class="auth auth-card" #registerForm="ngForm" (ngSubmit)="submit(registerForm)" novalidate>
       <div class="auth-emblem" aria-hidden="true">✦</div>
       <span class="auth-kicker">Bienvenida/o a LimaMultiServ</span>
       <h2>Crea tu cuenta</h2>
@@ -18,18 +18,25 @@
         <div class="aviso" role="status">{{ message }}</div>
       }
       @if (errorMessage) {
-        <div class="aviso" role="alert">{{ errorMessage }}</div>
+        <div class="aviso auth-error" role="alert">{{ errorMessage }}</div>
       }
       <label>
         Nombre completo
         <input
           name="nombre"
           [(ngModel)]="nombre"
+          #nombreControl="ngModel"
+          (ngModelChange)="clearServerError('nombre')"
+          [class.input-invalid]="(registerForm.submitted && nombreControl.invalid) || serverInvalidFields.nombre"
+          [attr.aria-invalid]="(registerForm.submitted && nombreControl.invalid) || serverInvalidFields.nombre"
           maxlength="100"
           placeholder="¿Cómo te llamas?"
           autocomplete="name"
           required
         />
+        @if (registerForm.submitted && nombreControl.invalid) {
+          <span class="auth-field-error">Ingresa tu nombre completo.</span>
+        }
       </label>
       <label>
         Correo electrónico
@@ -37,11 +44,22 @@
           type="email"
           name="correo"
           [(ngModel)]="correo"
+          #correoControl="ngModel"
+          (ngModelChange)="clearServerError('correo')"
+          [class.input-invalid]="(registerForm.submitted && correoControl.invalid) || serverInvalidFields.correo"
+          [attr.aria-invalid]="(registerForm.submitted && correoControl.invalid) || serverInvalidFields.correo"
           maxlength="254"
           placeholder="tu@correo.com"
           autocomplete="email"
           required
         />
+        @if (registerForm.submitted && correoControl.hasError('required')) {
+          <span class="auth-field-error">Ingresa tu correo electrónico.</span>
+        } @else if (registerForm.submitted && correoControl.hasError('email')) {
+          <span class="auth-field-error">Ingresa un correo válido.</span>
+        } @else if (serverInvalidFields.correo) {
+          <span class="auth-field-error">Este correo ya tiene una cuenta.</span>
+        }
       </label>
       <label>
         Contraseña
@@ -49,19 +67,29 @@
           type="password"
           name="clave"
           [(ngModel)]="clave"
+          #claveControl="ngModel"
+          (ngModelChange)="clearServerError('clave')"
+          [class.input-invalid]="(registerForm.submitted && claveControl.invalid) || serverInvalidFields.clave"
+          [attr.aria-invalid]="(registerForm.submitted && claveControl.invalid) || serverInvalidFields.clave"
           minlength="6"
           maxlength="128"
           placeholder="Al menos 6 caracteres"
           autocomplete="new-password"
           required
         />
+        @if (registerForm.submitted && claveControl.invalid) {
+          <span class="auth-field-error">Usa una contraseña de al menos 6 caracteres.</span>
+        }
       </label>
       <button class="btn lleno auth-submit" type="submit">
         Crear mi cuenta <span aria-hidden="true">→</span>
       </button>
       <p class="auth-switch">
-        ¿Ya tienes una cuenta? <a class="link" routerLink="/login">Inicia sesión</a>
+        ¿Ya tienes una cuenta?
       </p>
+      <a class="btn auth-switch-button" routerLink="/login">
+        Iniciar sesión <span aria-hidden="true">→</span>
+      </a>
       <a class="auth-back" routerLink="/inicio">← Volver a la página principal</a>
     </form>
   </section>

@@ -1,1 +1,10 @@
-<p>customers works!</p>
+<section class="page-card">
+  <span class="eyebrow">Atención a clientes</span><h2>Clientes</h2>
+  <form class="search-form" (ngSubmit)="search()"><label for="q">Buscar por nombre o correo</label><input id="q" name="q" [(ngModel)]="q" type="search"><button class="action" type="submit" [disabled]="loading">Buscar</button></form>
+  @if (loading) { <p role="status">Buscando clientes…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (!loading && !errorMessage) {
+    @if (rows.length) { <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Pedidos</th></tr></thead><tbody>@for (row of rows; track row.cliente.correo) { <tr><td>{{ row.cliente.nombre }}</td><td><a href="mailto:{{ row.cliente.correo }}">{{ row.cliente.correo }}</a></td><td>{{ row.cliente.telefono || '—' }}</td><td>{{ row.pedidos }}</td></tr> }</tbody></table></div> }
+    @else { <p class="empty-state">No se encontraron clientes.</p> }
+  }
+</section>

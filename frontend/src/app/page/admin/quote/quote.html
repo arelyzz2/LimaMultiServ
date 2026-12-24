@@ -1,1 +1,10 @@
-<p>quote works!</p>
+<section class="page-card">
+  <a [routerLink]="['/admin/pedidos', id]">← Volver al pedido</a>
+  @if (loading) { <p role="status">Cargando cotización…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (successMessage) { <p class="notice success" role="status">{{ successMessage }}</p> }
+  @if (!loading && pedido && cotizacion) {
+    <span class="eyebrow">Cotización del pedido</span><h2>Pedido de {{ pedido.cliente }}</h2><p>{{ cotizacion.detalles }}</p><p><b>Estado:</b> {{ cotizacion.estado }}</p>
+    <form class="form-grid" (ngSubmit)="submit()"><label>Monto cotizado (S/)<input type="number" name="monto" [(ngModel)]="monto" min="0.01" step="0.01" required></label><div class="wide"><button class="action" type="submit" [disabled]="saving">{{ saving ? 'Guardando…' : 'Guardar y enviar para aprobación' }}</button></div></form>
+  }
+</section>

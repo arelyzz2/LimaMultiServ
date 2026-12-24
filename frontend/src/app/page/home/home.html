@@ -15,25 +15,23 @@
     <div class="cab">
       <span class="auth-kicker">Explora nuestro catálogo</span>
       <h2>Tradición en cada detalle</h2>
-      <p>Elige una categoría y encuentra la pieza ideal para tu celebración.</p>
+      <p>Conoce algunos de nuestros diseños y confecciones para cada ocasión.</p>
     </div>
-    @if (errorMessage) {
-      <p class="aviso" role="alert">{{ errorMessage }}</p>
-    } @else {
-      <div class="category-cards">
-        @for (categoria of categorias; track categoria[0]) {
-          <a class="category-card" [routerLink]="['/catalogo']" [queryParams]="{ categoria: categoria[0] }">
-            <span class="category-card-image">
-              <img [src]="'/assets/' + categoria[1]" [alt]="categoria[0]" />
-            </span>
-            <span class="category-card-info">
-              <span class="category-card-name">{{ categoria[0] }}</span>
-              <span class="category-card-link">Ver productos <span aria-hidden="true">→</span></span>
-            </span>
-          </a>
-        }
-      </div>
-    }
+    <div class="category-cards">
+      @for (item of catalogPreviews; track item.image) {
+        <a class="category-card" routerLink="/catalogo" [attr.aria-label]="'Entrar al catálogo: ' + item.name">
+          <span class="category-card-image">
+            <img [src]="item.image" [alt]="item.name" />
+          </span>
+          <span class="category-card-info">
+            <span class="category-card-name">{{ item.name }}</span>
+          </span>
+        </a>
+      }
+    </div>
+    <div class="catalog-preview-actions">
+      <a class="btn lleno" routerLink="/catalogo">Entrar al catálogo <span aria-hidden="true">→</span></a>
+    </div>
   </div>
 </section>
 

@@ -1,1 +1,18 @@
-<p>payments works!</p>
+<section class="page-card">
+  @if (loading) { <p role="status">Cargando los pagos…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (successMessage) { <p class="notice success" role="status">{{ successMessage }}</p> }
+  @if (!loading && pedido) {
+    <span class="eyebrow">Pagos del pedido</span><h2>Pedido #{{ pedido.id }} · {{ pedido.producto || pedido.tipo }}</h2>
+    <form class="form-grid" (ngSubmit)="submit()">
+      <label>Monto (S/)<input type="number" name="monto" [(ngModel)]="form.monto" min="0.01" step="0.01" required></label>
+      <label>Método<select name="metodo" [(ngModel)]="form.metodo" required><option value="">Seleccionar</option><option>Transferencia</option><option>Yape</option><option>Plin</option><option>Depósito</option></select></label>
+      <label>Referencia o operación<input name="referencia" [(ngModel)]="form.referencia" maxlength="100"></label>
+      <label class="wide">Comprobante (JPG, PNG, WEBP o PDF)<input type="file" name="comprobante" accept=".jpg,.jpeg,.png,.webp,.pdf" (change)="selectReceipt($event)"></label>
+      <div class="wide"><button class="action" type="submit" [disabled]="submitting">{{ submitting ? 'Registrando…' : 'Registrar pago' }}</button></div>
+    </form>
+    <h3>Historial</h3>
+    @if (pagos.length) { <ul>@for (pago of pagos; track pago.id) { <li>S/ {{ pago.monto | number:'1.2-2' }} · {{ pago.metodo }} · {{ pago.estado }}</li> }</ul> }
+    @else { <p class="empty-state">No hay pagos registrados.</p> }
+  }
+</section>

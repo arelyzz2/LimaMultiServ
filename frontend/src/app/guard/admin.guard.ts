@@ -12,7 +12,7 @@ export const adminGuard: CanActivateFn = () => {
         return router.createUrlTree(['/login']);
       }
 
-      return user.dueno || router.createUrlTree(['/inicio']);
+      return user.rol === 'ADMIN' || router.createUrlTree(['/inicio']);
     }),
   );
 };

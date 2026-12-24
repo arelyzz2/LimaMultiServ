@@ -1,0 +1,83 @@
+.dashboard-retry {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px solid #d6cbc0;
+  border-radius: 8px;
+  background: #fff;
+  color: #762d42;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard-activity {
+  display: grid;
+  gap: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-activity li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f1e9e1;
+}
+
+.activity-marker {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f4eadc;
+  color: #a57548;
+}
+
+.activity-description {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.activity-description strong {
+  overflow: hidden;
+  color: #762d42;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-description span,
+.dashboard-empty p {
+  color: #74646a;
+  font-size: 13px;
+}
+
+.dashboard-empty {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 10px;
+  background: #faf7f3;
+}
+
+@media (max-width: 640px) {
+  .dashboard-activity li {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .dashboard-activity .tag {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .activity-marker {
+    width: 28px;
+    height: 28px;
+  }
+}

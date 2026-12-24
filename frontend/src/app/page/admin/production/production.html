@@ -1,1 +1,20 @@
-<p>production works!</p>
+<section class="page-card">
+  <a [routerLink]="['/admin/pedidos', id]">← Volver al pedido</a>
+  @if (loading) { <p role="status">Cargando el avance de producción…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (successMessage) { <p class="notice success" role="status">{{ successMessage }}</p> }
+  @if (!loading && pedido) {
+    <span class="eyebrow">Control de producción</span><h2>Pedido #{{ pedido.id }} · {{ pedido.cliente }}</h2>
+    @for (etapa of etapas; track etapa.id) {
+      <form class="form-grid stage-form" (ngSubmit)="save(etapa)">
+        <h3 class="wide">{{ etapa.etapa }}</h3>
+        <label>Responsable<input name="responsable" [(ngModel)]="etapa.responsable" maxlength="100"></label>
+        <label>Estado<select name="estado" [(ngModel)]="etapa.estado"><option>Pendiente</option><option>En proceso</option><option>Terminado</option></select></label>
+        <label>Inicio<input type="date" name="inicio" [(ngModel)]="etapa.inicio"></label>
+        <label>Fin<input type="date" name="fin" [(ngModel)]="etapa.fin"></label>
+        <label class="wide">Observaciones<textarea name="observaciones" [(ngModel)]="etapa.observaciones" rows="2"></textarea></label>
+        <div class="wide"><button class="action" type="submit" [disabled]="savingId === etapa.id">{{ savingId === etapa.id ? 'Guardando…' : 'Guardar etapa' }}</button></div>
+      </form>
+    } @empty { <p class="empty-state">No hay etapas de producción registradas para este pedido.</p> }
+  }
+</section>

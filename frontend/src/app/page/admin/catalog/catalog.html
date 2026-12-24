@@ -1,1 +1,11 @@
-<p>catalog works!</p>
+<section class="page-card">
+  <header class="heading-row"><div><span class="eyebrow">Administración</span><h2>Catálogo</h2></div><a class="action" routerLink="/admin/catalogo/nuevo">Agregar producto</a></header>
+  @if (loading) { <p role="status">Cargando catálogo…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (successMessage) { <p class="notice success" role="status">{{ successMessage }}</p> }
+  @if (!loading && !errorMessage) {
+    @if (productos.length) { <div class="table-wrap"><table><thead><tr><th>Imagen</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Destacado</th><th>Acciones</th></tr></thead><tbody>
+      @for (producto of productos; track producto.id) { <tr><td><img class="admin-product-thumb" [src]="imageSource(producto)" [alt]="producto.nombre" loading="lazy"></td><td><b>{{ producto.nombre }}</b><br><small>{{ producto.descripcion }}</small></td><td>{{ producto.categoria }}</td><td>{{ producto.precio === null ? 'A coordinar' : 'S/ ' + producto.precio }}</td><td>{{ producto.destacado ? 'Sí' : 'No' }}</td><td><div class="actions"><a [routerLink]="['/admin/catalogo', producto.id]">Editar</a><button type="button" class="secondary" [disabled]="deletingId === producto.id" (click)="deleteProduct(producto)">{{ deletingId === producto.id ? 'Eliminando…' : 'Eliminar' }}</button></div></td></tr> }
+    </tbody></table></div> } @else { <p class="empty-state">Aún no hay productos. Agrega el primero.</p> }
+  }
+</section>

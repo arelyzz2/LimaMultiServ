@@ -1,1 +1,92 @@
-<p>calendar works!</p>
+<section class="page-card">
+  <header class="month-heading">
+    <h2>{{ title || 'Calendario de entregas' }}</h2>
+    <nav class="month-nav" aria-label="Cambiar mes">
+      <button
+        class="secondary"
+        type="button"
+        [disabled]="loading || !previousMonth"
+        (click)="load(previousMonth)"
+      >
+        <span aria-hidden="true">←</span> Mes anterior
+      </button>
+      <button
+        class="secondary"
+        type="button"
+        [disabled]="loading || !nextMonth"
+        (click)="load(nextMonth)"
+      >
+        Mes siguiente <span aria-hidden="true">→</span>
+      </button>
+    </nav>
+  </header>
+  @if (loading) {
+    <p class="calendar-state" role="status">Cargando calendario…</p>
+  } @else if (errorMessage) {
+    <div class="notice error" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button class="secondary" type="button" (click)="load(month)">Reintentar</button>
+    </div>
+  } @else {
+    @if (!hasMonthOrders) {
+      <p class="calendar-empty" role="status">No hay entregas programadas para {{ title }}.</p>
+    }
+    <div class="calendar-grid" role="grid" aria-label="Calendario de entregas">
+      @for (dayName of weekdays; track dayName) {
+        <b class="weekday" role="columnheader">{{ dayName }}</b>
+      }
+      @for (week of weeks; track $index) {
+        @for (cell of week; track $index) {
+          <div
+            class="day-cell"
+            [class.today]="cell.day === today && cell.day"
+            role="gridcell"
+          >
+            @if (cell.day) {
+              <span class="day-number">{{ cell.day }}</span>
+              @for (pedido of cell.orders; track pedido.id) {
+                <a
+                  class="calendar-order"
+                  [class.finished]="pedido.estado === 'Terminado'"
+                  [class.pending]="pedido.estado === 'Pendiente'"
+                  [routerLink]="['/admin/pedidos', pedido.id]"
+                  [attr.aria-label]="
+                    pedido.cliente +
+                    ', ' +
+                    (pedido.producto || pedido.tipo) +
+                    ', cantidad ' +
+                    pedido.cantidad +
+                    ', ' +
+                    pedido.estado
+                  "
+                >
+                  <strong>{{ pedido.cliente }}</strong>
+                  <span>{{ pedido.producto || pedido.tipo }} · {{ pedido.cantidad || 1 }}×</span>
+                  <small>{{ pedido.estado }}</small>
+                </a>
+              }
+            }
+            </div>
+        }
+      }
+    </div>
+    @if (hasMonthOrders) {
+      <p class="legend">Dorado: pendiente · Vino: en proceso · Gris: terminado</p>
+    }
+    @if (noDate.length) {
+      <section class="no-date-orders" aria-labelledby="no-date-title">
+        <h3 id="no-date-title">Pedidos sin fecha de entrega</h3>
+        <ul>
+          @for (pedido of noDate; track pedido.id) {
+            <li>
+              <a [routerLink]="['/admin/pedidos', pedido.id]">
+                {{ pedido.cliente }} · {{ pedido.producto || pedido.tipo }} ·
+                {{ pedido.cantidad || 1 }}×
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</section>

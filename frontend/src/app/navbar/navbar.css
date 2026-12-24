@@ -17,23 +17,68 @@
 nav {
   align-items: center;
   display: flex;
-  gap: 1.5rem;
+  gap: 0.45rem;
 }
 
-a {
+.site-header nav a,
+.logout-button {
   color: #3b2a2f;
+  border-radius: 9px;
+  padding: 0.55rem 0.8rem;
   text-decoration: none;
+  transition: background-color 0.18s, color 0.18s, transform 0.18s;
 }
 
-a.active,
-.login-link {
+.site-header nav a:hover,
+.logout-button:hover {
+  color: #762d42;
+  background: #f7f1ed;
+}
+
+.site-header nav a.active {
   color: #762d42;
   font-weight: 600;
 }
 
+.site-header nav .login-link,
+.site-header nav a[href="/registro"] {
+  color: #fff;
+  background: linear-gradient(135deg, #87364d, #692538);
+  font-weight: 600;
+}
+
+.site-header nav .login-link:hover,
+.site-header nav a[href="/registro"]:hover {
+  color: #fff;
+  background: #5e2033;
+  transform: translateY(-1px);
+}
+
 .logout-button {
-  background: none;
-  border: 0;
+  color: #762d42;
+  background: #f7f1ed;
+  border: 1px solid #eadfd9;
   cursor: pointer;
   font: inherit;
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0.85rem 1rem;
+  }
+
+  .site-header nav {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .site-header nav a,
+  .logout-button {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.84rem;
+  }
 }

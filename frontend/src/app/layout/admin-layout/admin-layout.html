@@ -1,1 +1,32 @@
-<p>admin-layout works!</p>
+<div class="layout">
+  <aside class="side">
+    <a class="logo" routerLink="/admin">LimaMultiServ</a>
+    <nav aria-label="Navegación administrativa">
+      <a routerLink="/admin" routerLinkActive="act" [routerLinkActiveOptions]="{ exact: true }">
+        <span aria-hidden="true">⌂</span> Panel principal
+      </a>
+      <a routerLink="/admin/pedidos" routerLinkActive="act"><span aria-hidden="true">▤</span> Pedidos</a>
+      <a routerLink="/admin/inventario" routerLinkActive="act"><span aria-hidden="true">▦</span> Inventario</a>
+      <a routerLink="/admin/reportes" routerLinkActive="act"><span aria-hidden="true">▥</span> Reportes</a>
+      <a routerLink="/admin/conversaciones" routerLinkActive="act">
+        <span aria-hidden="true">▱</span> Conversaciones
+      </a>
+      <a routerLink="/admin/clientes" routerLinkActive="act"><span aria-hidden="true">♙</span> Clientes</a>
+      <a routerLink="/admin/catalogo" routerLinkActive="act"><span aria-hidden="true">▦</span> Catálogo</a>
+      <a routerLink="/admin/calendario" routerLinkActive="act">
+        <span aria-hidden="true">▦</span> Calendario de entregas
+      </a>
+      <a routerLink="/admin/perfil" routerLinkActive="act"><span aria-hidden="true">◉</span> Mi perfil</a>
+    </nav>
+    <button class="fin" type="button" (click)="logout()">
+      <span aria-hidden="true">↪</span> Cerrar sesión
+    </button>
+    @if (errorMessage) {
+      <p class="aviso" role="alert">{{ errorMessage }}</p>
+    }
+  </aside>
+  <div class="main">
+    <header class="bar"><h1>Panel del negocio</h1></header>
+    <div class="cont"><router-outlet /></div>
+  </div>
+</div>

@@ -1,1 +1,13 @@
-<p>orders works!</p>
+<section class="page-card">
+  <header class="heading-row"><div><span class="eyebrow">Gestión del taller</span><h2>Pedidos</h2></div><a class="action" routerLink="/admin/pedidos/nuevo">Registrar pedido</a></header>
+  <nav class="filters" aria-label="Filtrar pedidos">@for (option of ['', 'Pendiente', 'En proceso', 'Terminado']; track option) { <button type="button" [class.selected]="estado === option" (click)="filter(option)">{{ option || 'Todos' }}</button> }</nav>
+  @if (loading) { <p role="status">Cargando pedidos…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (!loading && !errorMessage) {
+    @if (pedidos.length) {
+      <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Producto / trabajo</th><th>Cantidad</th><th>Fecha de entrega</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+        @for (pedido of pedidos; track pedido.id) { <tr><td>{{ pedido.cliente }}</td><td>{{ pedido.producto || pedido.tipo }}</td><td>{{ pedido.cantidad || 1 }}</td><td>{{ formatDate(pedido.entrega) }}</td><td><span class="status">{{ pedido.estado }}</span></td><td><a [routerLink]="['/admin/pedidos', pedido.id]">Ver detalle</a></td></tr> }
+      </tbody></table></div>
+    } @else { <p class="empty-state">No hay pedidos con este estado.</p> }
+  }
+</section>

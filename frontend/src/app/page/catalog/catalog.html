@@ -14,6 +14,23 @@
       </h1>
       <p>Encuentra la confección ideal para tu celebración.</p>
     </div>
+    <form class="catalog-search" (ngSubmit)="searchNow()">
+      <label for="catalog-query">Encuentra tu diseño ideal</label>
+      <div class="catalog-search-control">
+        <input
+          id="catalog-query"
+          type="search"
+          name="q"
+          [(ngModel)]="busqueda"
+          (ngModelChange)="onSearchChange($event)"
+          placeholder="Nombre, categoría o detalle del diseño…"
+          aria-label="Buscar productos por nombre, categoría o descripción"
+        />
+        <button class="catalog-search-button" type="submit">
+          Buscar <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </form>
     <nav class="catalog-filters" aria-label="Filtrar por categoría">
       <a [class.on]="!categoria" [routerLink]="[]" [queryParams]="{ q: busqueda || null }">Todos</a>
       @for (nombre of categorias; track nombre) {
@@ -25,53 +42,146 @@
           {{ nombre }}
         </a>
       }
+      @if (categoria || busqueda) {
+        <button class="catalog-clear" type="button" (click)="clearFilters()">
+          Limpiar filtros
+        </button>
+      }
     </nav>
-    @if (errorMessage) {
+    @if (loading) {
+      <p class="catalog-state" role="status">Buscando diseños…</p>
+    } @else if (errorMessage) {
       <p class="aviso" role="alert">{{ errorMessage }}</p>
-    } @else {
+    } @else if (productos.length) {
+      @if (busqueda || categoria) {
+        <p class="catalog-result-count" aria-live="polite">
+          {{ productos.length }}
+          {{ productos.length === 1 ? 'diseño encontrado' : 'diseños encontrados' }}
+        </p>
+      }
       <div class="grid4">
         @for (producto of productos; track producto.id) {
           <article class="card">
-            <div class="foto" [style.background-image]="'url(/assets/' + producto.imagen + ')'"></div>
+            <div class="foto product-photo">
+              @if (productImageSource(producto) && !failedImageIds.has(producto.id)) {
+                <button
+                  class="product-photo-expand"
+                  type="button"
+                  [attr.aria-label]="'Ampliar imagen de ' + producto.nombre"
+                  (click)="openImagePreview(productImageSource(producto), producto.nombre)"
+                >
+                  <img
+                    [src]="productImageSource(producto)"
+                    [alt]="producto.nombre"
+                    loading="lazy"
+                    (error)="onProductImageError(producto, $event)"
+                  />
+                </button>
+              } @else {
+                <span class="product-photo-fallback">Imagen no disponible</span>
+              }
+            </div>
             <div class="cuerpo">
               <span class="catalog-product-category">{{ producto.categoria }}</span>
               <h2>{{ producto.nombre }}</h2>
               <p>{{ producto.descripcion }}</p>
               <span class="precio">{{ formatPrice(producto.precio) }}</span>
-              <a class="btn lleno" routerLink="/login">Solicitar</a>
+              <a
+                class="btn lleno"
+                [routerLink]="['/cuenta/solicitud']"
+                [queryParams]="{ productoId: producto.id }"
+              >
+                Realizar pedido
+              </a>
             </div>
           </article>
-        } @empty {
-          <p class="catalog-empty">No encontramos productos con esos filtros.</p>
         }
       </div>
+    } @else {
+      <p class="catalog-empty">
+        No encontramos diseños{{ busqueda ? ' para “' + busqueda + '”' : '' }}. Prueba otra palabra
+        o categoría.
+      </p>
     }
-    <section class="catalog-showcase" aria-labelledby="catalog-showcase-title">
-      <div class="catalog-showcase-heading">
-        <span class="auth-kicker">Hecho en nuestro taller</span>
-        <h2 id="catalog-showcase-title">Galería de confecciones</h2>
-        <p>Algunos de nuestros bordados y trabajos personalizados.</p>
-      </div>
-      <div class="catalog-gallery">
-        @for (
-          item of [
-            { image: 'capa-santa-rosa.png', title: 'Capa patronal Santa Rosa', detail: 'Bordado ceremonial' },
-            { image: 'estandarte-senor-huanca.png', title: 'Estandarte Señor de Huanca', detail: 'Diseño personalizado' },
-            { image: 'estandarte-apurimac.png', title: 'Estandarte institucional', detail: 'Apurímac' },
-            { image: 'bandas-honor.png', title: 'Bandas de honor', detail: 'Bordado en alto relieve' },
-            { image: 'estandarte-ceba.png', title: 'Estandarte institucional CEBA', detail: 'Confección a medida' },
-            { image: 'capa-patronal-dorada.png', title: 'Capa patronal bordada', detail: 'Detalles artesanales' }
-          ];
-          track item.image
-        ) {
-          <figure class="catalog-gallery-card">
-            <div class="catalog-gallery-image">
-              <img [src]="'/assets/' + item.image" [alt]="item.title" />
-            </div>
-            <figcaption><h3>{{ item.title }}</h3><span>{{ item.detail }}</span></figcaption>
-          </figure>
-        }
-      </div>
-    </section>
+    @if (!loading && !errorMessage && !busqueda && !categoria) {
+      <section class="catalog-showcase" aria-labelledby="catalog-showcase-title">
+        <div class="catalog-showcase-heading">
+          <span class="auth-kicker">Hecho en nuestro taller</span>
+          <h2 id="catalog-showcase-title">Galería de confecciones</h2>
+          <p>Algunos de nuestros bordados y trabajos personalizados.</p>
+        </div>
+        <div class="catalog-gallery">
+          @for (
+            item of [
+              {
+                image: 'capa-santa-rosa.png',
+                title: 'Capa patronal Santa Rosa',
+                detail: 'Bordado ceremonial',
+              },
+              {
+                image: 'estandarte-senor-huanca.png',
+                title: 'Estandarte Señor de Huanca',
+                detail: 'Diseño personalizado',
+              },
+              {
+                image: 'estandarte-apurimac.png',
+                title: 'Estandarte institucional',
+                detail: 'Apurímac',
+              },
+              {
+                image: 'bandas-honor.png',
+                title: 'Bandas de honor',
+                detail: 'Bordado en alto relieve',
+              },
+              {
+                image: 'estandarte-ceba.png',
+                title: 'Estandarte institucional CEBA',
+                detail: 'Confección a medida',
+              },
+              {
+                image: 'capa-patronal-dorada.png',
+                title: 'Capa patronal bordada',
+                detail: 'Detalles artesanales',
+              },
+            ];
+            track item.image
+          ) {
+            <figure class="catalog-gallery-card">
+              <button
+                class="catalog-gallery-image"
+                type="button"
+                [attr.aria-label]="'Ampliar imagen: ' + item.title"
+                (click)="openImagePreview('/assets/' + item.image, item.title)"
+              >
+                <img [src]="'/assets/' + item.image" [alt]="item.title" />
+              </button>
+              <figcaption>
+                <h3>{{ item.title }}</h3>
+                <span>{{ item.detail }}</span>
+              </figcaption>
+            </figure>
+          }
+        </div>
+      </section>
+    }
   </div>
+  @if (selectedImage) {
+    <div
+      class="image-preview"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Imagen ampliada"
+      tabindex="-1"
+      (click)="closeImagePreview()"
+    >
+      <button
+        class="image-preview-close"
+        type="button"
+        aria-label="Cerrar imagen ampliada"
+      >
+        ×
+      </button>
+      <img [src]="selectedImage.source" [alt]="selectedImage.alt" />
+    </div>
+  }
 </main>

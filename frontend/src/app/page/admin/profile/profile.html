@@ -1,1 +1,38 @@
-<p>profile works!</p>
+<section class="page-card">
+  <span class="eyebrow">Cuenta de administración</span>
+  <h2>Mis datos personales</h2>
+  <p>Actualiza tu información. Se solicitará tu contraseña actual para guardar cualquier cambio.</p>
+  @if (loading) { <p role="status">Cargando tu perfil…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (successMessage) { <p class="notice success" role="status">{{ successMessage }}</p> }
+  @if (!loading && !errorMessage) {
+    <form class="form-grid" (ngSubmit)="submit()">
+      <label>Nombre completo<input name="nombre" [(ngModel)]="profile.nombre" maxlength="100" autocomplete="name" required></label>
+      <label>Correo electrónico<input type="email" name="correo" [(ngModel)]="profile.correo" maxlength="120" autocomplete="email" required></label>
+      <label class="wide">Teléfono de contacto<input name="telefono" [(ngModel)]="profile.telefono" maxlength="30" autocomplete="tel" placeholder="Tu número de teléfono"></label>
+
+      <div class="wide avatar-row">
+        @if (fotoPreview) {
+          <img class="avatar-circle" [src]="fotoPreview" alt="Foto de perfil" />
+        } @else {
+          <div class="avatar-placeholder">
+            {{ profile.nombre ? profile.nombre.charAt(0).toUpperCase() : 'U' }}
+          </div>
+        }
+        <label>
+          Foto de perfil (JPG, PNG o WEBP)
+          <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" (change)="selectPhoto($event)">
+        </label>
+      </div>
+
+      <div class="wide">
+        <h3>Confirmar y cambiar contraseña</h3>
+        <p>Ingresa tu contraseña actual para confirmar. Deja los campos nuevos vacíos si no deseas cambiarla.</p>
+      </div>
+      <label>Contraseña actual<input type="password" name="clave_actual" [(ngModel)]="profile.clave_actual" autocomplete="current-password" required></label>
+      <label>Nueva contraseña<input type="password" name="clave_nueva" [(ngModel)]="profile.clave_nueva" minlength="6" maxlength="128" autocomplete="new-password"></label>
+      <label class="wide">Confirmar nueva contraseña<input type="password" name="confirmar_clave" [(ngModel)]="profile.confirmar_clave" minlength="6" maxlength="128" autocomplete="new-password"></label>
+      <div class="wide"><button class="action" type="submit" [disabled]="saving">{{ saving ? 'Guardando…' : 'Guardar cambios' }}</button></div>
+    </form>
+  }
+</section>

@@ -1,1 +1,11 @@
-<p>conversation works!</p>
+<section class="page-card chat-card">
+  <header class="chat-heading"><span class="avatar" aria-hidden="true">{{ nombre.slice(0, 1).toUpperCase() }}</span><div><h2>{{ nombre }}</h2><p>{{ correo }}</p></div></header>
+  <a href="/admin/conversaciones">← Volver a conversaciones</a>
+  @if (loading) { <p role="status">Cargando conversación…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  <div class="messages" aria-live="polite" aria-label="Mensajes de la conversación">
+    @for (item of mensajes; track item.id) { <article class="bubble" [class.mine]="item.emisor === 'duena'"><b>{{ item.emisor === 'cliente' ? nombre : 'Tú' }}</b><p>{{ item.mensaje }}</p><time>{{ item.creado_en }}</time></article> }
+    @empty { @if (!loading) { <p class="empty-state">No hay mensajes en esta conversación.</p> } }
+  </div>
+  <form class="compose" (ngSubmit)="submit()"><label for="mensaje">Tu respuesta</label><textarea id="mensaje" name="mensaje" [(ngModel)]="mensaje" maxlength="2000" rows="3" required placeholder="Escribe un mensaje"></textarea><button class="action" type="submit" [disabled]="sending || !mensaje.trim()">{{ sending ? 'Enviando…' : 'Enviar respuesta' }}</button></form>
+</section>

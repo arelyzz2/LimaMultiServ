@@ -1,1 +1,25 @@
-<p>product works!</p>
+<section class="page-card">
+  <a routerLink="/admin/catalogo">← Volver al catálogo</a>
+  <span class="eyebrow">Administración del catálogo</span>
+  <h2>{{ id ? 'Editar producto' : 'Agregar producto' }}</h2>
+  @if (loading) { <p role="status">Cargando datos del producto…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (successMessage) { <p class="notice success" role="status">{{ successMessage }}</p> }
+  @if (!loading) {
+    <form class="form-grid" #productForm="ngForm" (ngSubmit)="submit(productForm, imageInput)">
+      <label>Nombre<input name="nombre" [(ngModel)]="form.nombre" maxlength="120" required></label>
+      <label>Categoría<select name="categoria" [(ngModel)]="form.categoria" required>@for (categoria of categorias; track categoria[0]) { <option [value]="categoria[0]">{{ categoria[0] }}</option> }</select></label>
+      <label>Precio en soles<input type="number" name="precio" [(ngModel)]="form.precio" step="0.01" min="0" required></label>
+      <label>Imagen (JPG, PNG o WEBP; máximo 10 MB)<input #imageInput type="file" name="imagen" accept="image/jpeg,image/png,image/webp" (change)="selectImage($event)"></label>
+      @if (previewImage) {
+        <div class="product-image-preview wide">
+          <img [src]="previewImage" [alt]="form.nombre || 'Vista previa del producto'">
+          <span>Vista previa</span>
+        </div>
+      }
+      <label class="wide">Descripción breve<textarea name="descripcion" [(ngModel)]="form.descripcion" rows="3" maxlength="1000"></textarea></label>
+      <label class="wide check"><input type="checkbox" name="destacado" [(ngModel)]="form.destacado"> Mostrar en productos destacados (máximo 4)</label>
+      <div class="wide actions"><button class="action" type="submit" [disabled]="saving">{{ saving ? 'Guardando…' : 'Guardar producto' }}</button><a class="secondary" routerLink="/admin/catalogo">Cancelar</a></div>
+    </form>
+  }
+</section>

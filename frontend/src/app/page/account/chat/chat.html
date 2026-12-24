@@ -1,1 +1,54 @@
-<p>chat works!</p>
+<section class="chat-card">
+  <header class="chat-heading">
+    <a class="back-link" routerLink="/cuenta" aria-label="Volver a mi cuenta">←</a>
+    <span class="avatar" aria-hidden="true">LM</span>
+    <div class="heading-copy">
+      <h2>Chat con la dueña</h2>
+      <p>LimaMultiServ · Estamos para ayudarte</p>
+    </div>
+    <span class="online-indicator" aria-label="Atención disponible"></span>
+  </header>
+  @if (loading && !mensajes.length) {
+    <p class="chat-status" role="status">Cargando mensajes…</p>
+  }
+  @if (errorMessage) {
+    <p class="notice error" role="alert">{{ errorMessage }}</p>
+  }
+  <div #messagesContainer class="messages" aria-live="polite" aria-label="Mensajes de la conversación">
+    @for (item of mensajes; track item.id) {
+      <article class="message-row" [class.mine]="item.emisor === 'cliente'">
+        <div class="bubble">
+          <span class="sender">{{ item.emisor === 'cliente' ? 'Tú' : 'Dueña' }}</span>
+          <p>{{ item.mensaje }}</p>
+          <time [attr.datetime]="item.creado_en">{{ formatTime(item.creado_en) }}</time>
+        </div>
+      </article>
+    } @empty {
+      @if (!loading) {
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">♡</span>
+          <h3>Tu conversación empieza aquí</h3>
+          <p>Cuéntanos qué necesitas y la dueña te responderá por este chat.</p>
+        </div>
+      }
+    }
+  </div>
+  <form class="compose" (ngSubmit)="submit()">
+    <label class="sr-only" for="mensaje">Escribe tu mensaje</label>
+    <textarea
+      id="mensaje"
+      name="mensaje"
+      [(ngModel)]="mensaje"
+      (keydown.enter)="onEnter($event)"
+      maxlength="2000"
+      rows="1"
+      required
+      placeholder="Escribe un mensaje… (Enter para enviar)"
+    ></textarea>
+    <button class="send-button" type="submit" [disabled]="sending || !mensaje.trim()">
+      <span>{{ sending ? 'Enviando…' : 'Enviar' }}</span>
+      <span aria-hidden="true">➤</span>
+    </button>
+  </form>
+  <p class="compose-hint">Presiona Enter para enviar · Shift + Enter para una nueva línea</p>
+</section>

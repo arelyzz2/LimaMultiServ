@@ -1,8 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { FlaskApi } from '../../api/flask-api.service';
+import { FormsModule, NgForm } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { apiErrorMessage, FlaskApi } from '../../api/flask-api.service';
+
+type RegistrationField = 'nombre' | 'correo' | 'clave';
 
 @Component({
   imports: [FormsModule, RouterLink],
@@ -12,22 +14,59 @@ import { FlaskApi } from '../../api/flask-api.service';
 })
 export class Register {
   private readonly api = inject(FlaskApi);
+  private readonly router = inject(Router);
   nombre = '';
   correo = '';
   clave = '';
   message = '';
   errorMessage = '';
+  serverInvalidFields: Record<RegistrationField, boolean> = {
+    nombre: false,
+    correo: false,
+    clave: false,
+  };
 
-  submit(): void {
+  submit(form: NgForm): void {
     this.message = '';
     this.errorMessage = '';
-    this.api.register({ nombre: this.nombre, correo: this.correo, clave: this.clave }).subscribe({
+    this.serverInvalidFields = { nombre: false, correo: false, clave: false };
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      this.errorMessage = 'Revisa los campos marcados en rojo.';
+      return;
+    }
+
+    this.api
+      .register({
+        nombre: this.nombre.trim(),
+        correo: this.correo.trim(),
+        clave: this.clave,
+      })
+      .subscribe({
       next: () => {
-        this.message = 'Cuenta creada. Ya puedes iniciar sesión.';
+        void this.router.navigate(['/login'], {
+          queryParams: { registrado: 'true', correo: this.correo.trim() },
+        });
       },
       error: (error: HttpErrorResponse) => {
-        this.errorMessage = error.error?.error ?? 'No se pudo crear la cuenta. Inténtalo nuevamente.';
+        const serverMessage = error.error?.error;
+        if (error.status === 409 || /correo|email/i.test(String(serverMessage ?? ''))) {
+          this.serverInvalidFields.correo = true;
+          this.errorMessage = 'Este correo ya tiene una cuenta. Inicia sesión o usa otro correo.';
+          return;
+        }
+
+        const fieldName = String(serverMessage ?? '').split(':', 1)[0].trim().toLowerCase();
+        if (fieldName === 'nombre') this.serverInvalidFields.nombre = true;
+        if (fieldName === 'email' || fieldName === 'correo') this.serverInvalidFields.correo = true;
+        if (fieldName === 'password' || fieldName === 'clave') this.serverInvalidFields.clave = true;
+        this.errorMessage = apiErrorMessage(error, 'No se pudo crear la cuenta. Inténtalo nuevamente.');
       },
-    });
+      });
+  }
+
+  clearServerError(field: RegistrationField): void {
+    this.serverInvalidFields[field] = false;
+    this.errorMessage = '';
   }
 }

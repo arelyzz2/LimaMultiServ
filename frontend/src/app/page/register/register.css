@@ -1,0 +1,4 @@
+.auth-card input.input-invalid{border-color:#b42318;background:#fff7f6;box-shadow:0 0 0 2px rgba(180,35,24,.12)}
+.auth-card input.input-invalid:focus{border-color:#b42318;outline:2px solid rgba(180,35,24,.15)}
+.auth-field-error{color:#b42318;font-size:12px}
+.auth-error{border-left-color:#b42318;background:#fff5f5;color:#8f1d18}

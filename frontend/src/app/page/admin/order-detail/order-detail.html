@@ -1,1 +1,17 @@
-<p>order-detail works!</p>
+<section class="page-card">
+  <a routerLink="/admin/pedidos">← Volver a pedidos</a>
+  @if (loading) { <p role="status">Cargando el detalle del pedido…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (successMessage) { <p class="notice success" role="status">{{ successMessage }}</p> }
+  @if (!loading && pedido) {
+    <span class="eyebrow">Detalle del pedido</span><h2>Pedido de {{ pedido.cliente }}</h2><p>{{ pedido.producto || pedido.tipo }} · Cantidad: {{ pedido.cantidad || 1 }}</p>
+    <nav class="related-links"><a [routerLink]="['/admin/pedidos', pedido.id, 'cotizacion']">Cotización</a><a [routerLink]="['/admin/pedidos', pedido.id, 'produccion']">Producción</a><a routerLink="/admin/pagos">Pagos</a></nav>
+    @if (pedido.adjuntos?.length) { <h3>Archivos adjuntos</h3><ul>@for (archivo of pedido.adjuntos; track archivo.filename) { <li><a href="/api/admin/pedido/{{ pedido.id }}/archivo/{{ archivo.filename }}" target="_blank" rel="noopener">{{ archivo.etiqueta }}</a></li> }</ul> }
+    <form class="form-grid" (ngSubmit)="submit()">
+      <label>Estado<select name="estado" [(ngModel)]="form.estado">@for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }</select></label>
+      <label>Fecha de entrega<input type="date" name="entrega" [(ngModel)]="form.entrega"></label>
+      <label class="wide">Detalles del pedido<textarea name="detalle" [(ngModel)]="form.detalle" rows="5"></textarea></label>
+      <div class="wide"><button class="action" type="submit" [disabled]="saving">{{ saving ? 'Guardando…' : 'Guardar cambios' }}</button></div>
+    </form>
+  }
+</section>

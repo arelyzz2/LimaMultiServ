@@ -1,1 +1,140 @@
-<p>reports works!</p>
+<section class="page-card">
+  <div class="rep-header">
+    <div>
+      <span class="eyebrow">Administración</span>
+      <h2>Resumen operativo</h2>
+    </div>
+    <button type="button" class="btn-outline" (click)="imprimirTodo()">
+      Imprimir reporte
+    </button>
+  </div>
+
+  <div class="cards">
+    <article class="stat">
+      <b>{{ resumen.totalPedidos }}</b>
+      <span>Pedidos filtrados</span>
+    </article>
+    <article class="stat stat-ok">
+      <b>S/ {{ resumen.totalAprobado | number:'1.2-2' }}</b>
+      <span>Pagos aceptados</span>
+    </article>
+    <article class="stat stat-warn">
+      <b>S/ {{ resumen.totalPendiente | number:'1.2-2' }}</b>
+      <span>Por confirmar</span>
+    </article>
+  </div>
+
+  <div class="filtros-bar">
+    <input
+      type="text"
+      [(ngModel)]="buscar"
+      placeholder="Buscar cliente, correo o producto..."
+      (keyup.enter)="cargarReportes()"
+    />
+    <select [(ngModel)]="estado" (change)="cargarReportes()">
+      <option value="">Todos los estados</option>
+      <option value="REGISTRADO">Registrado (Por confirmar)</option>
+      <option value="EN_REVISION">En revisión</option>
+      <option value="ACEPTADO">Pago aceptado</option>
+      <option value="EN_CONFECCION">En confección</option>
+      <option value="LISTO">Listo</option>
+      <option value="ENTREGADO">Entregado</option>
+      <option value="CANCELADO">Rechazado / Cancelado</option>
+    </select>
+    <input type="date" [(ngModel)]="desde" (change)="cargarReportes()" />
+    <input type="date" [(ngModel)]="hasta" (change)="cargarReportes()" />
+    <button type="button" class="btn-vino" (click)="cargarReportes()">Filtrar</button>
+  </div>
+
+  @if (loading) {
+    <p role="status" class="empty-state">Cargando reportes…</p>
+  }
+  @if (errorMessage) {
+    <p class="notice error" role="alert">{{ errorMessage }}</p>
+  }
+  @if (mensaje) {
+    <p class="notice ok" role="status">{{ mensaje }}</p>
+  }
+
+  @if (seleccionado) {
+    <div class="lectura-box">
+      <div class="lectura-head">
+        <h3>Lectura del Pedido #{{ seleccionado.id }}</h3>
+        <button type="button" class="btn-outline" (click)="cerrarLectura()">Cerrar</button>
+      </div>
+      <div class="lectura-grid">
+        <p><strong>Cliente:</strong> {{ seleccionado.clienteNombre }}</p>
+        <p><strong>Correo:</strong> {{ seleccionado.clienteCorreo || '—' }}</p>
+        <p><strong>Teléfono:</strong> {{ seleccionado.clienteTelefono || '—' }}</p>
+        <p><strong>Producto:</strong> {{ seleccionado.producto }} ({{ seleccionado.tipo }})</p>
+        <p><strong>Cantidad:</strong> {{ seleccionado.cantidad }}</p>
+        <p><strong>Precio unitario:</strong> S/ {{ seleccionado.precioUnitario | number:'1.2-2' }}</p>
+        <p><strong>Total:</strong> S/ {{ seleccionado.total | number:'1.2-2' }}</p>
+        <p><strong>Entrega:</strong> {{ seleccionado.fechaEntrega || '—' }}</p>
+        <p><strong>Estado:</strong> {{ seleccionado.estado }}</p>
+      </div>
+      @if (seleccionado.especificaciones) {
+        <p class="lectura-spec"><strong>Especificaciones:</strong> {{ seleccionado.especificaciones }}</p>
+      }
+      <div class="acciones">
+        <button type="button" class="btn-ok" [disabled]="busyId === seleccionado.id" (click)="decidirPago(seleccionado.id, 'ACEPTAR')">Aceptar pago</button>
+        <button type="button" class="btn-no" [disabled]="busyId === seleccionado.id" (click)="decidirPago(seleccionado.id, 'RECHAZAR')">Rechazar</button>
+        <button type="button" class="btn-boleta" (click)="generarBoleta(seleccionado)">Boleta</button>
+      </div>
+    </div>
+  }
+
+  @if (!loading) {
+    <div class="tabla-wrap">
+      <table class="rep-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Pedido / Producto</th>
+            <th>Entrega</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of reportes; track r.id) {
+            <tr>
+              <td><strong>#{{ r.id }}</strong></td>
+              <td>
+                <strong>{{ r.clienteNombre }}</strong><br />
+                <small>{{ r.clienteCorreo }}</small>
+              </td>
+              <td>
+                {{ r.producto }}<br />
+                <small>{{ r.tipo }} · Cant: {{ r.cantidad }}</small>
+              </td>
+              <td>{{ r.fechaEntrega }}</td>
+              <td><strong>S/ {{ r.total | number:'1.2-2' }}</strong></td>
+              <td>
+                <span
+                  class="badge"
+                  [class.badge-ok]="r.estado === 'ACEPTADO' || r.estado === 'ENTREGADO' || r.estado === 'LISTO'"
+                  [class.badge-no]="r.estado === 'CANCELADO'"
+                >
+                  {{ r.estado }}
+                </span>
+              </td>
+              <td class="acciones">
+                <button type="button" class="btn-outline" (click)="verLectura(r)">Ver</button>
+                <button type="button" class="btn-ok" [disabled]="busyId === r.id" (click)="decidirPago(r.id, 'ACEPTAR')">Aceptar pago</button>
+                <button type="button" class="btn-no" [disabled]="busyId === r.id" (click)="decidirPago(r.id, 'RECHAZAR')">Rechazar</button>
+                <button type="button" class="btn-boleta" (click)="generarBoleta(r)">Boleta</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty-state">No hay pedidos que coincidan con el filtro.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

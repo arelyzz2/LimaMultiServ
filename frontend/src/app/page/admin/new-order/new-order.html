@@ -1,1 +1,16 @@
-<p>new-order works!</p>
+<section class="page-card">
+  <span class="eyebrow">Pedidos</span><h2>Registrar pedido</h2>
+  @if (loading) { <p role="status">Cargando clientes y tipos…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (successMessage) { <p class="notice success" role="status">{{ successMessage }}</p> }
+  @if (!loading) {
+    <form class="form-grid" (ngSubmit)="submit()">
+      <label>Cliente<input name="cliente" [(ngModel)]="form.cliente" list="clientes" autocomplete="off" required><datalist id="clientes">@for (cliente of clientes; track cliente.nombre) { <option [value]="cliente.nombre"></option> }</datalist></label>
+      <label>Tipo de trabajo<select name="tipo" [(ngModel)]="form.tipo" required>@for (tipo of tipos; track tipo) { <option [value]="tipo">{{ tipo }}</option> }</select></label>
+      <label>Cantidad<input type="number" name="cantidad" [(ngModel)]="form.cantidad" min="1" max="1000" step="1" required></label>
+      <label>Fecha de entrega<input type="date" name="entrega" [(ngModel)]="form.entrega"></label>
+      <label class="wide">Detalles<textarea name="detalle" [(ngModel)]="form.detalle" rows="4"></textarea></label>
+      <div class="wide actions"><button class="action" type="submit" [disabled]="submitting">{{ submitting ? 'Guardando…' : 'Guardar pedido' }}</button><a class="secondary" routerLink="/admin/pedidos">Cancelar</a></div>
+    </form>
+  }
+</section>

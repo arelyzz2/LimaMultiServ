@@ -1,1 +1,24 @@
-<p>orders works!</p>
+<section class="page-card">
+  <header class="heading-row"><div><span class="eyebrow">Seguimiento de tus solicitudes</span><h2>Todos mis pedidos</h2></div><a class="action" routerLink="/cuenta/solicitud">Nuevo pedido</a></header>
+  @if (loading) { <p role="status">Cargando tus pedidos…</p> }
+  @if (errorMessage) { <p class="notice error" role="alert">{{ errorMessage }}</p> }
+  @if (actionMessage) { <p class="notice success" role="status">{{ actionMessage }}</p> }
+  @if (!loading && !errorMessage) {
+    @if (pedidos.length) {
+      <div class="table-wrap"><table><thead><tr><th>Producto / trabajo</th><th>Cantidad</th><th>Fecha de entrega</th><th>Estado</th><th>Detalle y cotización</th></tr></thead><tbody>
+        @for (pedido of pedidos; track pedido.id) {
+          <tr><td>{{ pedido.producto || pedido.tipo }}</td><td>{{ pedido.cantidad || 1 }}</td><td>{{ formatDate(pedido.entrega) }}</td><td>{{ pedido.estado }}</td><td>
+            <p>{{ pedido.detalle }}</p><a [routerLink]="['/cuenta/pagos', pedido.id]">Pagos</a>
+            @if (cotizaciones[pedido.id]) {
+              <p>Cotización: S/ {{ cotizaciones[pedido.id]?.monto | number:'1.2-2' }} · {{ cotizaciones[pedido.id]?.estado }}</p>
+              @if (cotizaciones[pedido.id]?.estado === 'Pendiente') {
+                <button type="button" class="secondary" [disabled]="busyId === pedido.id" (click)="decideQuote(pedido.id, 'aprobar')">Aprobar</button>
+                <button type="button" class="secondary" [disabled]="busyId === pedido.id" (click)="decideQuote(pedido.id, 'rechazar')">Rechazar</button>
+              }
+            }
+          </td></tr>
+        }
+      </tbody></table></div>
+    } @else { <p class="empty-state">Aún no tienes pedidos registrados.</p> }
+  }
+</section>

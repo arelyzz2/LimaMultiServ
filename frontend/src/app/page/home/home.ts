@@ -1,7 +1,5 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { FlaskApi } from '../../api/flask-api.service';
 
 @Component({
   imports: [RouterLink],
@@ -9,20 +7,13 @@ import { FlaskApi } from '../../api/flask-api.service';
   styleUrl: './home.css',
   templateUrl: './home.html',
 })
-export class Home implements OnInit {
-  private readonly api = inject(FlaskApi);
-  categorias: [string, string][] = [];
-  errorMessage = '';
-
-  ngOnInit(): void {
-    this.api.get<{ categorias: [string, string][] }>('/inicio').subscribe({
-      next: (response) => {
-        this.categorias = response.categorias;
-      },
-      error: (error: HttpErrorResponse) => {
-        this.errorMessage =
-          error.error?.error ?? 'No se pudieron cargar las categorías. Inténtalo nuevamente.';
-      },
-    });
-  }
+export class Home {
+  readonly catalogPreviews = [
+    { name: 'Bandas de honor', image: '/assets/bandas-honor.png' },
+    { name: 'Capa patronal', image: '/assets/capa-patronal-dorada.png' },
+    { name: 'Capa Santa Rosa', image: '/assets/capa-santa-rosa.png' },
+    { name: 'Estandarte Señor de Huanca', image: '/assets/estandarte-senor-huanca.png' },
+    { name: 'Estandarte Apurímac', image: '/assets/estandarte-apurimac.png' },
+    { name: 'Estandarte CEBA', image: '/assets/estandarte-ceba.png' },
+  ];
 }

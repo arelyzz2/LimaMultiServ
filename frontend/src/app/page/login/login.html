@@ -9,15 +9,18 @@
     <span class="auth-caption">Bordados artesanales · Abancay, Apurímac</span>
   </section>
   <section class="auth-panel">
-    <form class="auth auth-card" (ngSubmit)="submit()">
+    <form class="auth auth-card" #loginForm="ngForm" (ngSubmit)="submit(loginForm)" novalidate>
       <div class="auth-emblem" aria-hidden="true">✦</div>
       <span class="auth-kicker">Qué gusto tenerte de vuelta</span>
       <h2>Inicia sesión</h2>
       <p class="auth-intro">
         Los clientes pueden solicitar y consultar pedidos. La dueña inicia aquí con su cuenta privada.
       </p>
+      @if (registrationMessage) {
+        <div class="aviso" role="status">{{ registrationMessage }}</div>
+      }
       @if (errorMessage) {
-        <div class="aviso" role="alert">{{ errorMessage }}</div>
+        <div class="aviso auth-error" role="alert">{{ errorMessage }}</div>
       }
       <label>
         Correo electrónico
@@ -25,10 +28,17 @@
           type="email"
           name="correo"
           [(ngModel)]="correo"
+          #correoControl="ngModel"
+          (ngModelChange)="clearServerError('correo')"
+          [class.input-invalid]="(loginForm.submitted && correoControl.invalid) || serverInvalidFields.correo"
+          [attr.aria-invalid]="(loginForm.submitted && correoControl.invalid) || serverInvalidFields.correo"
           placeholder="tu@correo.com"
           autocomplete="email"
           required
         />
+        @if (loginForm.submitted && correoControl.invalid) {
+          <span class="auth-field-error">Ingresa un correo válido.</span>
+        }
       </label>
       <label>
         Contraseña
@@ -36,10 +46,17 @@
           type="password"
           name="clave"
           [(ngModel)]="clave"
+          #claveControl="ngModel"
+          (ngModelChange)="clearServerError('clave')"
+          [class.input-invalid]="(loginForm.submitted && claveControl.invalid) || serverInvalidFields.clave"
+          [attr.aria-invalid]="(loginForm.submitted && claveControl.invalid) || serverInvalidFields.clave"
           placeholder="Tu contraseña"
           autocomplete="current-password"
           required
         />
+        @if (loginForm.submitted && claveControl.invalid) {
+          <span class="auth-field-error">Ingresa tu contraseña.</span>
+        }
       </label>
       <button class="btn lleno auth-submit" type="submit">
         Iniciar sesión <span aria-hidden="true">→</span>
@@ -48,8 +65,11 @@
         ¿Olvidaste tu contraseña? <a class="link" routerLink="/recuperar">Recupérala aquí</a>
       </p>
       <p class="auth-switch">
-        ¿Aún no tienes cuenta? <a class="link" routerLink="/registro">Regístrate aquí</a>
+        ¿Aún no tienes cuenta?
       </p>
+      <a class="btn auth-switch-button" routerLink="/registro">
+        Crear una cuenta <span aria-hidden="true">→</span>
+      </a>
       <a class="auth-back" routerLink="/inicio">← Volver a la página principal</a>
     </form>
   </section>

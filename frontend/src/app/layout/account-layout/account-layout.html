@@ -1,1 +1,41 @@
-<p>account-layout works!</p>
+<div class="account-layout">
+  <aside class="account-side">
+    <a class="account-logo" routerLink="/inicio">LimaMultiServ</a>
+    @if (user$ | async; as user) {
+      <div class="account-user">
+        <span class="account-avatar">{{ user.nombre.charAt(0).toUpperCase() }}</span>
+        <div><b>{{ user.nombre }}</b><small>Mi cuenta</small></div>
+      </div>
+      <a class="account-profile-shortcut" routerLink="/cuenta/perfil" routerLinkActive="active">
+        <span aria-hidden="true">◉</span>
+        <div><b>Mi perfil</b><small>Editar mis datos</small></div>
+        <strong>→</strong>
+      </a>
+    }
+    <nav class="account-nav" aria-label="Navegación de mi cuenta">
+      <a routerLink="/catalogo"><span>▦</span> Elegir del catálogo</a>
+      <a routerLink="/cuenta" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <span>⌂</span> Resumen
+      </a>
+      <a routerLink="/cuenta/pedidos" routerLinkActive="active"><span>▤</span> Mis pedidos</a>
+      <a routerLink="/cuenta/solicitud" routerLinkActive="active"><span>✦</span> Nueva solicitud</a>
+      <a routerLink="/cuenta/personalizar" routerLinkActive="active">
+        <span>✧</span> Personalizar pedido
+      </a>
+      <a routerLink="/cuenta/chat" routerLinkActive="active"><span>▤</span> Chat con la dueña</a>
+    </nav>
+    <button class="account-logout" type="button" (click)="logout()">
+      <span aria-hidden="true">↪</span> Cerrar sesión
+    </button>
+    @if (errorMessage) {
+      <p class="aviso" role="alert">{{ errorMessage }}</p>
+    }
+  </aside>
+  <main class="account-main">
+    <header class="account-topbar">
+      <div><span class="auth-kicker">Área de cliente</span><h1>Mi cuenta</h1></div>
+      <a class="account-catalog-link" routerLink="/catalogo">Ver catálogo <span aria-hidden="true">→</span></a>
+    </header>
+    <div class="account-content"><router-outlet /></div>
+  </main>
+</div>

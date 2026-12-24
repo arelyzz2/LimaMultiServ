@@ -1,0 +1,8 @@
+:host{display:block}
+.category-portal{position:relative;background:linear-gradient(125deg,#fff7f5 0%,#f8e4e7 46%,#f1d8dd 100%)}
+.category-portal::before,.category-portal::after{position:absolute;left:clamp(20px,7vw,100px);right:clamp(20px,7vw,100px);height:3px;content:"";pointer-events:none;background:linear-gradient(90deg,transparent 0%,#bd965f 12%,#f1dfb8 50%,#bd965f 88%,transparent 100%)}
+.category-portal::before{top:0}
+.category-portal::after{bottom:0}
+.catalog-preview-actions{display:flex;justify-content:center;margin-top:30px}
+.catalog-preview-actions .btn{display:inline-flex;align-items:center;gap:8px}
+.category-card:focus-visible{outline:3px solid #d6b98c;outline-offset:3px}

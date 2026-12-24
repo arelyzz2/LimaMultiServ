@@ -12,6 +12,29 @@
       }
     </div>
   </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0">
+    <input
+      type="text"
+      [(ngModel)]="filtroTexto"
+      placeholder="Buscar por cliente, producto o #pedido..."
+      style="flex: 1 1 220px; padding: 8px 12px; border: 1px solid #d5c7bc; border-radius: 8px; background: #fff"
+    />
+    <select
+      [(ngModel)]="filtroEstado"
+      style="padding: 8px 12px; border: 1px solid #d5c7bc; border-radius: 8px; background: #fff"
+    >
+      <option value="">Todos los estados</option>
+      <option value="REGISTRADO">Registrado</option>
+      <option value="EN_REVISION">En revisión</option>
+      <option value="ACEPTADO">Aceptado</option>
+      <option value="EN_CONFECCION">En confección</option>
+      <option value="LISTO">Listo</option>
+      <option value="ENTREGADO">Entregado</option>
+      <option value="CANCELADO">Cancelado</option>
+    </select>
+  </div>
+
   <div class="dos">
     <div class="panel">
       <h2 style="font-size: 20px">Pedidos recientes</h2>
@@ -22,16 +45,16 @@
           </tr>
         </thead>
         <tbody>
-          @for (pedido of recientes; track pedido.id) {
+          @for (pedido of recientesFiltrados; track pedido.id) {
             <tr>
               <td>{{ pedido.cliente }}</td>
               <td>{{ pedido.producto || pedido.tipo }} × {{ pedido.cantidad }}</td>
               <td>{{ formatDate(pedido.entrega) }}</td>
-              <td><span [class]="'tag ' + pedido.estado.replace(' ', '-')">{{ pedido.estado }}</span></td>
+              <td><span [class]="'tag ' + (pedido.estado || '').replace(' ', '-')">{{ pedido.estado }}</span></td>
               <td><a class="link" [routerLink]="['/admin/pedidos', pedido.id]">Ver detalle</a></td>
             </tr>
           } @empty {
-            <tr><td colspan="5">Todavía no hay pedidos registrados.</td></tr>
+            <tr><td colspan="5">Todavía no hay pedidos que coincidan con el filtro.</td></tr>
           }
         </tbody>
       </table>
@@ -48,7 +71,7 @@
                 {{ formatDate(pedido.entrega) }}
               </small>
             </div>
-            <span [class]="'tag ' + pedido.estado.replace(' ', '-')">{{ pedido.estado }}</span>
+            <span [class]="'tag ' + (pedido.estado || '').replace(' ', '-')">{{ pedido.estado }}</span>
           </li>
         } @empty {
           <li>No hay entregas próximas.</li>
