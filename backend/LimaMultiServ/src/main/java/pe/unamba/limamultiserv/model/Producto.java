@@ -18,6 +18,7 @@ public class Producto {
     @NotNull @DecimalMin("0.00") @Digits(integer=8, fraction=2)
     private BigDecimal precioBase;
     private boolean activo = true;
+    private boolean destacado;
     private String imagenUrl;
 
     public Producto() {}
@@ -30,5 +31,6 @@ public class Producto {
     public String getCategoria(){return categoria;} public void setCategoria(String v){this.categoria=v;}
     public BigDecimal getPrecioBase(){return precioBase;} public void setPrecioBase(BigDecimal v){this.precioBase=v;}
     public boolean isActivo(){return activo;} public void setActivo(boolean v){this.activo=v;}
+    public boolean isDestacado(){return destacado;} public void setDestacado(boolean v){this.destacado=v;}
     public String getImagenUrl(){return imagenUrl;} public void setImagenUrl(String v){this.imagenUrl=v;}
 }

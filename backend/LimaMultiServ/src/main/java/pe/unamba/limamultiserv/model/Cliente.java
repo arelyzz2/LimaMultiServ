@@ -13,8 +13,8 @@ public class Cliente {
     private Long id;
     @NotBlank @Size(max = 120)
     private String nombres;
-    @NotBlank @Size(max = 20)
-    @Column(unique = true)
+    @Size(max=20)
+    @Column(unique = true, nullable = true)
     private String telefono;
     @Email @Size(max = 120)
     @Column(unique = true)

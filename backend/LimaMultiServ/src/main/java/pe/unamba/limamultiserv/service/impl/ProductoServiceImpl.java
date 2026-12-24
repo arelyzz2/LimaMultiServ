@@ -15,7 +15,25 @@ public class ProductoServiceImpl implements ProductoService {
  public ProductoServiceImpl(ProductoRepository repository){this.repository=repository;}
  public Producto crear(ProductoRequest r){
   Producto p=new Producto(r.nombre(),r.descripcion(),r.categoria(),r.precioBase());
-  p.setImagenUrl(r.imagenUrl()); return repository.save(p);
+  p.setImagenUrl(r.imagenUrl());
+  p.setDestacado(r.destacado());
+  return repository.save(p);
+ }
+ public Producto actualizar(Long id, ProductoRequest r){
+  Producto p=obtener(id);
+  p.setNombre(r.nombre());
+  p.setDescripcion(r.descripcion());
+  p.setCategoria(r.categoria());
+  p.setPrecioBase(r.precioBase());
+  p.setImagenUrl(r.imagenUrl());
+  p.setDestacado(r.destacado());
+  p.setActivo(true);
+  return repository.save(p);
+ }
+ public Producto desactivar(Long id){
+  Producto p=obtener(id);
+  p.setActivo(false);
+  return repository.save(p);
  }
  @Transactional(readOnly=true) public List<Producto> listarActivos(){return repository.findByActivoTrue();}
  @Transactional(readOnly=true) public Producto obtener(Long id){

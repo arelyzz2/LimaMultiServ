@@ -6,4 +6,6 @@ import java.util.*;
 
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
     Optional<Cliente> findByTelefono(String telefono);
+    Optional<Cliente> findFirstByCorreo(String correo);
+    Optional<Cliente> findFirstByCorreoIgnoreCase(String correo);
 }

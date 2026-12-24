@@ -7,5 +7,6 @@ public record ProductoRequest(
  @Size(max=1000) String descripcion,
  @NotBlank @Size(max=60) String categoria,
  @NotNull @DecimalMin("0.00") BigDecimal precioBase,
- String imagenUrl
+ String imagenUrl,
+ boolean destacado
 ) {}

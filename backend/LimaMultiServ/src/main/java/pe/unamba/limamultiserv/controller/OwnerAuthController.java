@@ -1,5 +1,6 @@
 package pe.unamba.limamultiserv.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,8 @@ import pe.unamba.limamultiserv.dto.OwnerRecoveryStartRequest;
 import pe.unamba.limamultiserv.service.OwnerEmailAlreadyUsedException;
 import pe.unamba.limamultiserv.service.OwnerAuthService;
 import pe.unamba.limamultiserv.service.OwnerRecoveryService;
+import pe.unamba.limamultiserv.service.AuthSessionSupport;
+import pe.unamba.limamultiserv.dto.UsuarioSesionResponse;
 
 @RestController
 @RequestMapping("/api/auth/owner")
@@ -31,11 +34,17 @@ public class OwnerAuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<OwnerLoginResponse> login(@Valid @RequestBody OwnerLoginRequest request) {
+    public ResponseEntity<OwnerLoginResponse> login(
+            @Valid @RequestBody OwnerLoginRequest request,
+            HttpServletRequest servletRequest) {
         OwnerLoginResponse owner = ownerAuthService.authenticate(request);
         if (owner == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
+        AuthSessionSupport.start(
+                servletRequest,
+                new UsuarioSesionResponse(
+                        owner.email(), owner.nombre(), "ADMIN", true, owner.telefono(), owner.foto()));
         return ResponseEntity.ok(owner);
     }
 
